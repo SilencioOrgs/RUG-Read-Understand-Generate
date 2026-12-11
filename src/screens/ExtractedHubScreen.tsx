@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { BookmarkedEquation, PdfDocumentItem, ScreenId, SourceCitationRequest, WorkedExample } from '../types';
 import { BottomPillNav } from '../components/BottomPillNav';
 import { BookmarkShelf } from '../components/BookmarkShelf';
+import { CARD_HOVER_TRANSITION, getCardSlideInTransition } from '../utils/motionPresets';
 
 interface ExtractedHubScreenProps {
   activePdf: PdfDocumentItem;
@@ -19,6 +20,7 @@ interface ExtractedHubScreenProps {
   onInspectBookmarkSource: (bookmark: BookmarkedEquation) => void;
   onStartFlashcards: (deck: BookmarkedEquation[], deckLabel?: string) => void;
   onOpenCheatSheet: () => void;
+  onOpenPlotter: (bookmark?: BookmarkedEquation) => void;
   onOpenChat: (ex: WorkedExample) => void;
   onOpenReviewer: () => void;
   onOpenTestMe: () => void;
@@ -40,6 +42,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
   onInspectBookmarkSource,
   onStartFlashcards,
   onOpenCheatSheet,
+  onOpenPlotter,
   onOpenChat,
   onOpenReviewer,
   onOpenTestMe,
@@ -188,6 +191,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
           onBrowseFormulas={onOpenReviewer}
           onStartFlashcards={onStartFlashcards}
           onOpenCheatSheet={onOpenCheatSheet}
+          onOpenPlotter={onOpenPlotter}
         />
 
         {/* Section Heading */}
@@ -214,8 +218,11 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                 <motion.article
                   key={ex.id}
                   layout
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="bg-card border border-edge rounded-lg p-md flex flex-col gap-sm shadow-[0_2px_8px_rgba(10,10,10,0.06)]"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={getCardSlideInTransition(idx)}
+                  whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
+                  className="bg-card border border-edge rounded-lg p-md flex flex-col gap-sm shadow-[0_2px_8px_rgba(10,10,10,0.06)] hover:shadow-[0_8px_22px_rgba(10,10,10,0.09)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.36)] transition-shadow duration-200 ease-out"
                 >
                   <div className="flex items-center justify-between gap-xs">
                     <div className="flex items-center gap-xs">
@@ -282,9 +289,13 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
               <motion.article
                 key={ex.id}
                 layout
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={getCardSlideInTransition(idx)}
+                whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
                 whileTap={{ scale: 0.985 }}
                 onClick={() => onSelectExample(ex.id)}
-                className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm cursor-pointer hover:border-edge shadow-[0_1px_3px_rgba(10,10,10,0.04)] transition-colors"
+                className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm cursor-pointer hover:border-edge shadow-[0_1px_3px_rgba(10,10,10,0.04)] hover:shadow-[0_6px_18px_rgba(10,10,10,0.07)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.32)] transition-[border-color,box-shadow] duration-200 ease-out"
               >
                 <div className="flex items-center gap-xs">
                   <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-blue-pale text-ink">

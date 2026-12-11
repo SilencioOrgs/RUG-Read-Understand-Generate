@@ -7,6 +7,7 @@ import {
   getBookmarkTopics,
 } from '../utils/bookmarks';
 import { StackedMath } from './StackedMath';
+import { CARD_HOVER_TRANSITION, getCardSlideInTransition } from '../utils/motionPresets';
 
 interface BookmarkShelfProps {
   bookmarks: BookmarkedEquation[];
@@ -16,6 +17,7 @@ interface BookmarkShelfProps {
   onBrowseFormulas: () => void;
   onStartFlashcards: (deck: BookmarkedEquation[], deckLabel?: string) => void;
   onOpenCheatSheet: () => void;
+  onOpenPlotter: (bookmark?: BookmarkedEquation) => void;
 }
 
 export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
@@ -26,6 +28,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
   onBrowseFormulas,
   onStartFlashcards,
   onOpenCheatSheet,
+  onOpenPlotter,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [topicFilter, setTopicFilter] = useState<string>('All');
@@ -79,15 +82,38 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
         </button>
       </div>
 
-      {/* Quick Study Actions: Cheat Sheet & Flashcards */}
+      {/* Quick Study Actions: Plot Curves, Cheat Sheet & Flashcards */}
       {bookmarks.length > 0 && (
-        <div className="grid grid-cols-2 gap-xs">
+        <div className="grid grid-cols-3 gap-xs">
+          <motion.button
+            whileTap={{ scale: 0.96 }}
+            type="button"
+            onClick={() => onOpenPlotter(visibleBookmarks[0] ?? bookmarks[0])}
+            aria-label="Open interactive curve plotter"
+            className="h-9 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-orange-pale text-ink border border-orange/35 hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            <svg
+              className="w-3.5 h-3.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 3v18h18" />
+              <path d="M7 15c2-5 4-7 6-4s4 1 6-6" />
+            </svg>
+            <span>Plot Curve</span>
+          </motion.button>
+
           <motion.button
             whileTap={{ scale: 0.96 }}
             type="button"
             onClick={onOpenCheatSheet}
             aria-label="Open formula cheat sheet"
-            className="h-9 px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-card text-ink border border-edge hover:bg-stone/50 transition-colors cursor-pointer"
+            className="h-9 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-card text-ink border border-edge hover:bg-stone/50 transition-colors cursor-pointer"
           >
             <svg
               className="w-3.5 h-3.5 shrink-0"
@@ -117,7 +143,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
               )
             }
             aria-label="Start flashcard review"
-            className="h-9 px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
+            className="h-9 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
           >
             <svg
               className="w-3.5 h-3.5 shrink-0"
@@ -271,9 +297,9 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
           </motion.button>
         </div>
       ) : (
-        <div className="flex items-stretch gap-sm overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-px-md pb-1.5 -mx-md px-md">
-          <AnimatePresence initial={false}>
-            {visibleBookmarks.map((item) => {
+        <div className="flex items-stretch gap-sm overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-px-md pt-1 pb-2 -mx-md px-md">
+          <AnimatePresence mode="popLayout" initial={true}>
+            {visibleBookmarks.map((item, idx) => {
               const badgeBg =
                 item.subjectColor === 'blue'
                   ? 'bg-blue-pale'
@@ -289,11 +315,12 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                 <motion.article
                   key={item.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.92 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="snap-start shrink-0 w-[264px] bg-card border border-hairline hover:border-edge rounded-lg p-md flex flex-col justify-between gap-sm shadow-[0_1px_3px_rgba(10,10,10,0.04)] transition-colors"
+                  initial={{ opacity: 0, x: 14, scale: 0.98 }}
+                  animate={{ opacity: 1, x: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={getCardSlideInTransition(idx, 0.04)}
+                  whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
+                  className="group snap-start shrink-0 w-[264px] bg-card border border-hairline hover:border-edge rounded-lg p-md flex flex-col justify-between gap-sm shadow-[0_1px_3px_rgba(10,10,10,0.04)] hover:shadow-[0_8px_20px_rgba(10,10,10,0.08)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.34)] transition-[border-color,box-shadow] duration-200 ease-out"
                 >
                   {/* Top Badges & Unbookmark */}
                   <div className="flex items-center justify-between gap-xs">
@@ -340,7 +367,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                     <h3 className="font-meta text-meta font-semibold text-ink truncate">
                       {item.title}
                     </h3>
-                    <div className="bg-surface rounded-base px-sm py-sm border border-hairline flex items-center justify-center min-h-[58px] overflow-x-auto no-scrollbar">
+                    <div className="bg-surface rounded-base px-sm py-sm border border-hairline group-hover:border-edge/90 transition-colors duration-200 flex items-center justify-center min-h-[58px] overflow-x-auto no-scrollbar">
                       <StackedMath
                         lhs={item.lhs}
                         num={item.num}
@@ -352,21 +379,45 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                     </div>
                   </div>
 
-                  {/* Units / Quick Tip Footer */}
+                  {/* Units / Plot & Quick Tip Footer */}
                   <div className="flex flex-col gap-xs">
                     <div className="flex items-center justify-between gap-xs">
                       <span className="font-caption text-[11px] text-ink2 truncate">
                         {item.units || item.pdfFileName}
                       </span>
-                      {item.calcTip && (
-                        <button
+                      <div className="flex items-center gap-2 shrink-0">
+                        {item.calcTip && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedTipId(tipOpen ? null : item.id)}
+                            className="font-caption text-[11px] font-semibold text-ink2 hover:text-ink underline underline-offset-2 shrink-0 cursor-pointer"
+                          >
+                            {tipOpen ? 'Hide tip' : 'Tip'}
+                          </button>
+                        )}
+                        <motion.button
+                          whileTap={{ scale: 0.94 }}
                           type="button"
-                          onClick={() => setExpandedTipId(tipOpen ? null : item.id)}
-                          className="font-caption text-[11px] font-semibold text-ink underline underline-offset-2 shrink-0 cursor-pointer"
+                          onClick={() => onOpenPlotter(item)}
+                          aria-label={`Plot curve for ${item.title}`}
+                          className="h-6 px-2 text-[10px] font-semibold rounded-pill inline-flex items-center gap-1 whitespace-nowrap bg-surface text-ink border border-edge hover:bg-orange-pale/60 transition-colors cursor-pointer"
                         >
-                          {tipOpen ? 'Hide tip' : 'Tip'}
-                        </button>
-                      )}
+                          <svg
+                            className="w-3 h-3 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M3 3v18h18" />
+                            <path d="M7 15c2-5 4-7 6-4s4 1 6-6" />
+                          </svg>
+                          <span>Plot</span>
+                        </motion.button>
+                      </div>
                     </div>
                     <AnimatePresence initial={false}>
                       {tipOpen && item.calcTip && (

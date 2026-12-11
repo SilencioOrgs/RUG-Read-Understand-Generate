@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { BookmarkedEquation, PdfDocumentItem, SourceCitationRequest } from '../types';
 import { StackedMath } from '../components/StackedMath';
 import { buildBookmarkFromFormula, createFormulaBookmarkId, isEquationBookmarked } from '../utils/bookmarks';
+import { CARD_HOVER_TRANSITION, getCardSlideInTransition, SMOOTH_EASE } from '../utils/motionPresets';
 
 interface ReviewerScreenProps {
   pdf: PdfDocumentItem;
@@ -135,198 +136,241 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
         </div>
 
         {/* Governing Equations Card */}
-        {showEquations && (
-          <motion.article
-            layout
-            className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md"
-          >
-            <div className="flex items-center justify-between gap-xs">
-              <h2 className="font-title text-card-title text-ink truncate">
-                {filter === 'Bookmarked' ? 'Bookmarked Equations' : 'Governing Equations'}
-              </h2>
-              <div className="flex items-center gap-xs shrink-0">
-                {bookmarks.length > 0 && (
-                  <motion.button
-                    whileTap={{ scale: 0.94 }}
-                    type="button"
-                    onClick={onOpenCheatSheet}
-                    aria-label="Open printable formula cheat sheet"
-                    className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-surface border border-edge text-ink hover:bg-stone transition-colors cursor-pointer"
-                  >
-                    Cheat Sheet
-                  </motion.button>
-                )}
-                <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-blue-pale text-ink tabular-nums">
-                  {displayedFormulas.length} {displayedFormulas.length === 1 ? 'Formula' : 'Formulas'}
-                </span>
-              </div>
-            </div>
-
-            {displayedFormulas.length === 0 ? (
-              <div className="bg-surface rounded-base p-md border border-dashed border-edge text-center flex flex-col items-center gap-xs">
-                <span className="font-meta text-meta font-semibold text-ink">
-                  No bookmarked equations in this chapter
-                </span>
-                <span className="font-caption text-caption text-ink2">
-                  Switch to Equations and tap the bookmark button to save formulas for quick Study Hub access.
-                </span>
-              </div>
-            ) : (
-              displayedFormulas.map((formula) => {
-                const tipOpen = activeTipId === formula.id;
-                const pageNum = formula.pageNumber ?? pdf.pages[0]?.pageNumber ?? 1;
-                const bookmarkId = createFormulaBookmarkId(pdf.id, formula.id);
-                const bookmarked = isEquationBookmarked(bookmarks, bookmarkId);
-
-                return (
-                  <div
-                    key={formula.id}
-                    className="bg-surface rounded-base p-md flex flex-col gap-sm border border-hairline"
-                  >
-                    {/* Header Row: Formula Name + Actions */}
-                    <div className="flex items-center justify-between gap-xs">
-                      <span className="font-meta text-meta font-semibold text-ink truncate">
-                        {formula.name}
-                      </span>
-                      <div className="flex items-center gap-xs shrink-0">
-                        <motion.button
-                          whileTap={{ scale: 0.94 }}
-                          type="button"
-                          onClick={() =>
-                            onInspectSource({
-                              pageNumber: pageNum,
-                              claimLabel: `Formula: ${formula.name}`,
-                              highlightText: formula.sourceQuote,
-                            })
-                          }
-                          className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-yellow-pale/85 text-ink border border-yellow/60 hover:bg-yellow-pale transition-colors cursor-pointer"
-                          aria-label={`Preview source page ${pageNum} for ${formula.name}`}
-                        >
-                          Verify · p. {pageNum}
-                        </motion.button>
-                        <motion.button
-                          whileTap={{ scale: 0.9 }}
-                          type="button"
-                          aria-pressed={bookmarked}
-                          aria-label={
-                            bookmarked
-                              ? `Remove bookmark for ${formula.name}`
-                              : `Bookmark ${formula.name}`
-                          }
-                          onClick={() => onToggleBookmark(buildBookmarkFromFormula(pdf, formula))}
-                          className={`h-6 w-7 rounded-pill inline-flex items-center justify-center border transition-colors cursor-pointer ${
-                            bookmarked
-                              ? 'bg-orange-pale border-orange text-orange-dark'
-                              : 'bg-card border-edge text-ink2 hover:text-ink'
-                          }`}
-                        >
-                          <svg
-                            className="w-3.5 h-3.5"
-                            viewBox="0 0 24 24"
-                            fill={bookmarked ? 'currentColor' : 'none'}
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                          </svg>
-                        </motion.button>
-                      </div>
-                    </div>
-
-                    {/* Full-Width Uncramped Stacked Equation */}
-                    <div className="bg-card rounded-md px-md py-sm border border-hairline flex items-center justify-center overflow-x-auto no-scrollbar">
-                      <StackedMath
-                        lhs={formula.lhs}
-                        num={formula.num}
-                        den={formula.den}
-                        expression={formula.expression}
-                        stacked={stackedFractions}
-                        className="flex-nowrap whitespace-nowrap !text-[16px]"
-                      />
-                    </div>
-
-                    {/* Subtle Footer Row: Units + Sci-Calc Tip Toggle */}
-                    <div className="flex items-center justify-between gap-xs">
-                      <span className="font-caption text-[11px] text-ink2 truncate">
-                        {formula.units}
-                      </span>
-                      <motion.button
-                        whileTap={{ scale: 0.94 }}
-                        type="button"
-                        onClick={() => setActiveTipId(tipOpen ? null : formula.id)}
-                        className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink hover:opacity-90 transition-opacity cursor-pointer"
-                      >
-                        {tipOpen ? 'Hide Tip' : 'Sci-Calc Tip'}
-                      </motion.button>
-                    </div>
-
-                  <AnimatePresence initial={false}>
-                    {tipOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pt-xs border-t border-hairline flex items-center justify-between gap-sm">
-                          <p className="font-caption text-caption text-ink2">{formula.calcTip}</p>
-                          <button
-                            type="button"
-                            onClick={onOpenSciCalcGuide}
-                            className="font-caption text-caption font-semibold text-ink underline shrink-0 cursor-pointer"
-                          >
-                            Open Guide
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                  </div>
-                );
-              })
-            )}
-          </motion.article>
-        )}
-
-        {/* Common Exam Traps Card */}
-        {showTraps && (
-          <motion.div layout className="flex flex-col gap-sm">
-            {pdf.examTraps.map((trap, i) => (
-              <article
-                key={i}
-                className="bg-red-pale/45 border border-red/40 rounded-lg p-md flex flex-col gap-sm"
-              >
-                <div className="flex items-center justify-between">
-                  <h2 className="font-title text-section-title text-ink">Common Exam Traps</h2>
-                  <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-red-pale text-ink">
-                    Exam Trap
+        <AnimatePresence mode="popLayout">
+          {showEquations && (
+            <motion.article
+              key={`equations-section-${filter}`}
+              layout
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+              className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md shadow-[0_1px_3px_rgba(10,10,10,0.04)]"
+            >
+              <div className="flex items-center justify-between gap-xs">
+                <h2 className="font-title text-card-title text-ink truncate">
+                  {filter === 'Bookmarked' ? 'Bookmarked Equations' : 'Governing Equations'}
+                </h2>
+                <div className="flex items-center gap-xs shrink-0">
+                  {bookmarks.length > 0 && (
+                    <motion.button
+                      whileTap={{ scale: 0.94 }}
+                      type="button"
+                      onClick={onOpenCheatSheet}
+                      aria-label="Open printable formula cheat sheet"
+                      className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-surface border border-edge text-ink hover:bg-stone transition-colors cursor-pointer"
+                    >
+                      Cheat Sheet
+                    </motion.button>
+                  )}
+                  <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-blue-pale text-ink tabular-nums">
+                    {displayedFormulas.length} {displayedFormulas.length === 1 ? 'Formula' : 'Formulas'}
                   </span>
                 </div>
-                <p className="font-body text-body text-ink">{trap}</p>
-              </article>
-            ))}
-          </motion.div>
-        )}
+              </div>
+
+              {displayedFormulas.length === 0 ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                  className="bg-surface rounded-base p-md border border-dashed border-edge text-center flex flex-col items-center gap-xs"
+                >
+                  <span className="font-meta text-meta font-semibold text-ink">
+                    No bookmarked equations in this chapter
+                  </span>
+                  <span className="font-caption text-caption text-ink2">
+                    Switch to Equations and tap the bookmark button to save formulas for quick Study Hub access.
+                  </span>
+                </motion.div>
+              ) : (
+                <AnimatePresence mode="popLayout">
+                  {displayedFormulas.map((formula, idx) => {
+                    const tipOpen = activeTipId === formula.id;
+                    const pageNum = formula.pageNumber ?? pdf.pages[0]?.pageNumber ?? 1;
+                    const bookmarkId = createFormulaBookmarkId(pdf.id, formula.id);
+                    const bookmarked = isEquationBookmarked(bookmarks, bookmarkId);
+
+                    return (
+                      <motion.div
+                        key={formula.id}
+                        layout
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={getCardSlideInTransition(idx)}
+                        whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
+                        data-testid={`reviewer-equation-card-${formula.id}`}
+                        className="group bg-surface rounded-base p-md flex flex-col gap-sm border border-hairline hover:border-edge hover:bg-card/85 hover:shadow-[0_6px_18px_rgba(10,10,10,0.06)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-[border-color,background-color,box-shadow] duration-200 ease-out"
+                      >
+                        {/* Header Row: Formula Name + Actions */}
+                        <div className="flex items-center justify-between gap-xs">
+                          <span className="font-meta text-meta font-semibold text-ink truncate">
+                            {formula.name}
+                          </span>
+                          <div className="flex items-center gap-xs shrink-0">
+                            <motion.button
+                              whileTap={{ scale: 0.94 }}
+                              type="button"
+                              onClick={() =>
+                                onInspectSource({
+                                  pageNumber: pageNum,
+                                  claimLabel: `Formula: ${formula.name}`,
+                                  highlightText: formula.sourceQuote,
+                                })
+                              }
+                              className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-yellow-pale/85 text-ink border border-yellow/60 hover:bg-yellow-pale transition-colors cursor-pointer"
+                              aria-label={`Preview source page ${pageNum} for ${formula.name}`}
+                            >
+                              Verify · p. {pageNum}
+                            </motion.button>
+                            <motion.button
+                              whileTap={{ scale: 0.9 }}
+                              type="button"
+                              aria-pressed={bookmarked}
+                              aria-label={
+                                bookmarked
+                                  ? `Remove bookmark for ${formula.name}`
+                                  : `Bookmark ${formula.name}`
+                              }
+                              onClick={() => onToggleBookmark(buildBookmarkFromFormula(pdf, formula))}
+                              className={`h-6 w-7 rounded-pill inline-flex items-center justify-center border transition-colors cursor-pointer ${
+                                bookmarked
+                                  ? 'bg-orange-pale border-orange text-orange-dark'
+                                  : 'bg-card border-edge text-ink2 hover:text-ink'
+                              }`}
+                            >
+                              <svg
+                                className="w-3.5 h-3.5"
+                                viewBox="0 0 24 24"
+                                fill={bookmarked ? 'currentColor' : 'none'}
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                              </svg>
+                            </motion.button>
+                          </div>
+                        </div>
+
+                        {/* Full-Width Uncramped Stacked Equation */}
+                        <div className="bg-card rounded-md px-md py-sm border border-hairline group-hover:border-edge/90 transition-colors duration-200 flex items-center justify-center overflow-x-auto no-scrollbar">
+                          <StackedMath
+                            lhs={formula.lhs}
+                            num={formula.num}
+                            den={formula.den}
+                            expression={formula.expression}
+                            stacked={stackedFractions}
+                            className="flex-nowrap whitespace-nowrap !text-[16px]"
+                          />
+                        </div>
+
+                        {/* Subtle Footer Row: Units + Sci-Calc Tip Toggle */}
+                        <div className="flex items-center justify-between gap-xs">
+                          <span className="font-caption text-[11px] text-ink2 truncate">
+                            {formula.units}
+                          </span>
+                          <motion.button
+                            whileTap={{ scale: 0.94 }}
+                            type="button"
+                            onClick={() => setActiveTipId(tipOpen ? null : formula.id)}
+                            className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink hover:opacity-90 transition-opacity cursor-pointer"
+                          >
+                            {tipOpen ? 'Hide Tip' : 'Sci-Calc Tip'}
+                          </motion.button>
+                        </div>
+
+                        <AnimatePresence initial={false}>
+                          {tipOpen && (
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0 }}
+                              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                              className="overflow-hidden"
+                            >
+                              <div className="pt-xs border-t border-hairline flex items-center justify-between gap-sm">
+                                <p className="font-caption text-caption text-ink2">{formula.calcTip}</p>
+                                <button
+                                  type="button"
+                                  onClick={onOpenSciCalcGuide}
+                                  className="font-caption text-caption font-semibold text-ink underline shrink-0 cursor-pointer"
+                                >
+                                  Open Guide
+                                </button>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              )}
+            </motion.article>
+          )}
+        </AnimatePresence>
+
+        {/* Common Exam Traps Card */}
+        <AnimatePresence mode="popLayout">
+          {showTraps && (
+            <motion.div
+              key={`traps-section-${filter}`}
+              layout
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+              className="flex flex-col gap-sm"
+            >
+              {pdf.examTraps.map((trap, i) => (
+                <motion.article
+                  key={i}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={getCardSlideInTransition(i)}
+                  whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
+                  className="bg-red-pale/45 border border-red/40 hover:border-red/70 rounded-lg p-md flex flex-col gap-sm hover:shadow-[0_6px_16px_rgba(237,111,104,0.12)] transition-[border-color,box-shadow] duration-200 ease-out"
+                >
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-title text-section-title text-ink">Common Exam Traps</h2>
+                    <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-red-pale text-ink">
+                      Exam Trap
+                    </span>
+                  </div>
+                  <p className="font-body text-body text-ink">{trap}</p>
+                </motion.article>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Units Check Card */}
-        {showUnits && (
-          <motion.article
-            layout
-            className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-title text-section-title text-ink">Dimensional Units Check</h2>
-              <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-green-pale text-ink">
-                SI Verified
-              </span>
-            </div>
-            <p className="font-body text-body text-ink2">{pdf.unitsCheck}</p>
-          </motion.article>
-        )}
+        <AnimatePresence mode="popLayout">
+          {showUnits && (
+            <motion.article
+              key={`units-section-${filter}`}
+              layout
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+              whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
+              className="bg-card border border-hairline hover:border-edge rounded-lg p-md flex flex-col gap-sm hover:shadow-[0_6px_18px_rgba(10,10,10,0.06)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-[border-color,box-shadow] duration-200 ease-out"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="font-title text-section-title text-ink">Dimensional Units Check</h2>
+                <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-green-pale text-ink">
+                  SI Verified
+                </span>
+              </div>
+              <p className="font-body text-body text-ink2">{pdf.unitsCheck}</p>
+            </motion.article>
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Pinned Bottom CTA */}

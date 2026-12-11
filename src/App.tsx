@@ -41,6 +41,7 @@ import {
 import { SourcePagePreviewSheet } from './components/SourcePagePreviewSheet';
 import { BookmarkFlashcardModal } from './components/BookmarkFlashcardModal';
 import { FormulaCheatSheetModal } from './components/FormulaCheatSheetModal';
+import { EquationPlotterModal } from './components/EquationPlotterModal';
 
 type NavDirection = 'push' | 'pop' | 'tab' | 'fade';
 
@@ -160,6 +161,8 @@ export default function App() {
     label?: string;
   } | null>(null);
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
+  const [plotterOpen, setPlotterOpen] = useState(false);
+  const [plotterBookmarkId, setPlotterBookmarkId] = useState<string | null>(null);
   const [readerTarget, setReaderTarget] = useState<{
     pageNumber: number;
     highlightText?: string;
@@ -577,6 +580,10 @@ export default function App() {
                   onInspectBookmarkSource={handleInspectBookmarkSource}
                   onStartFlashcards={(items, label) => setFlashcardDeck({ items, label })}
                   onOpenCheatSheet={() => setCheatSheetOpen(true)}
+                  onOpenPlotter={(bm) => {
+                    setPlotterBookmarkId(bm?.id ?? null);
+                    setPlotterOpen(true);
+                  }}
                   onOpenChat={(ex) => {
                     setSelectedExampleId(ex.id);
                     navigateTo('tutor-chat', 'push');
@@ -789,6 +796,16 @@ export default function App() {
             onClose={() => setCheatSheetOpen(false)}
           />
 
+          <EquationPlotterModal
+            isOpen={plotterOpen}
+            bookmarks={bookmarks}
+            initialBookmarkId={plotterBookmarkId}
+            stackedFractions={settings.humanStackedFractions}
+            onInspectSource={handleInspectBookmarkSource}
+            onBrowseFormulas={() => navigateTo('reviewer', 'push')}
+            onClose={() => setPlotterOpen(false)}
+          />
+
           <SourcePagePreviewSheet
             pdf={sourcePreviewPdf}
             citation={activeCitation}
@@ -812,6 +829,7 @@ export default function App() {
               }
               setFlashcardDeck(null);
               setCheatSheetOpen(false);
+              setPlotterOpen(false);
               setActiveCitation(null);
               setCitationPdfId(null);
               setReaderTarget({ pageNumber, highlightText });
