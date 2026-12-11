@@ -244,14 +244,24 @@ export const EquationPlotterModal: React.FC<EquationPlotterModalProps> = ({
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="absolute inset-0 z-50 bg-surface flex flex-col overflow-hidden"
         >
-          {/* Frosted Header Bar */}
-          <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 bg-card/90 backdrop-blur-xl border-b border-hairline">
+          {/* Ambient Pastel Orbs for Frosted Glass Depth */}
+          <div
+            className="pointer-events-none absolute -top-12 -right-12 w-52 h-52 rounded-pill bg-orange-pale blur-3xl opacity-45"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute bottom-16 -left-12 w-52 h-52 rounded-pill bg-blue-pale blur-3xl opacity-45"
+            aria-hidden="true"
+          />
+
+          {/* Frosted Glass Header Bar */}
+          <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 rug-glass-bar border-b">
             <motion.button
               whileTap={{ scale: 0.92 }}
               type="button"
               onClick={onClose}
               aria-label="Close curve plotter"
-              className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
             >
               <svg
                 className="w-4 h-4"
@@ -363,7 +373,7 @@ export const EquationPlotterModal: React.FC<EquationPlotterModalProps> = ({
               </div>
 
               {/* Active Equation Formula Header */}
-              <section className="bg-card border border-hairline rounded-lg p-sm flex flex-col gap-xs shadow-[0_1px_3px_rgba(10,10,10,0.04)]">
+              <section className="rug-glass-card border rounded-lg p-sm flex flex-col gap-xs">
                 <div className="flex items-center justify-between gap-xs">
                   <div className="flex items-center gap-xs min-w-0">
                     <span
@@ -401,7 +411,7 @@ export const EquationPlotterModal: React.FC<EquationPlotterModalProps> = ({
               {/* Interactive Recharts Canvas Card */}
               <section
                 aria-label={plotModel.chartTitle}
-                className="bg-card border border-edge rounded-lg p-sm flex flex-col gap-xs shadow-[0_2px_8px_rgba(10,10,10,0.05)]"
+                className="rug-glass-card border rounded-lg p-sm flex flex-col gap-xs"
               >
                 <div className="flex items-start justify-between gap-xs px-1">
                   <div className="min-w-0">
@@ -595,8 +605,8 @@ export const EquationPlotterModal: React.FC<EquationPlotterModalProps> = ({
                     key={metric.label}
                     className={`rounded-md px-2.5 py-2 border flex flex-col gap-0.5 ${
                       metric.highlight
-                        ? 'bg-orange-pale/35 border-orange/45'
-                        : 'bg-card border-hairline'
+                        ? 'bg-orange-pale/45 backdrop-blur-sm border-orange/45'
+                        : 'rug-glass-card'
                     }`}
                   >
                     <span className="font-caption text-[10px] text-ink2 truncate">
@@ -658,7 +668,7 @@ export const EquationPlotterModal: React.FC<EquationPlotterModalProps> = ({
               {/* Adjustable Variables Control Deck */}
               <section
                 aria-label="Adjustable Equation Variables"
-                className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm shadow-[0_1px_3px_rgba(10,10,10,0.04)]"
+                className="rug-glass-card border rounded-lg p-md flex flex-col gap-sm"
               >
                 <div className="flex items-center justify-between gap-xs">
                   <h3 className="font-meta text-meta font-semibold text-ink">

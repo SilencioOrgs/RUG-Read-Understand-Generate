@@ -135,14 +135,14 @@ export const BookmarkFlashcardModal: React.FC<BookmarkFlashcardModalProps> = ({
           />
 
           {/* Top Bar */}
-          <header className="relative z-20 shrink-0 min-h-[60px] px-md py-3 bg-card/85 backdrop-blur-xl border-b border-hairline flex items-center justify-between gap-sm">
+          <header className="relative z-20 shrink-0 min-h-[60px] px-md py-3 rug-glass-bar flex items-center justify-between gap-sm">
             <div className="flex items-center gap-sm min-w-0">
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 type="button"
                 onClick={onClose}
                 aria-label="Close flashcard review"
-                className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface/80 transition-colors cursor-pointer"
               >
                 <svg
                   className="w-4 h-4"
@@ -215,7 +215,7 @@ export const BookmarkFlashcardModal: React.FC<BookmarkFlashcardModalProps> = ({
               <div
                 role="tablist"
                 aria-label="Flashcard study direction"
-                className="bg-card border border-hairline rounded-pill p-1 grid grid-cols-2 gap-1 shrink-0"
+                className="rug-glass-dock rounded-pill p-1 grid grid-cols-2 gap-1 shrink-0"
               >
                 {(
                   [
@@ -256,7 +256,7 @@ export const BookmarkFlashcardModal: React.FC<BookmarkFlashcardModalProps> = ({
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-                className="my-auto bg-card border border-hairline rounded-xl p-lg flex flex-col items-center text-center gap-md shadow-sm"
+                className="my-auto rug-glass-card rounded-xl p-lg flex flex-col items-center text-center gap-md"
               >
                 <div className="w-16 h-16 rounded-pill bg-green-pale/80 text-ink flex items-center justify-center font-title text-card-title tabular-nums">
                   {masteryPercent}%
@@ -340,7 +340,7 @@ export const BookmarkFlashcardModal: React.FC<BookmarkFlashcardModalProps> = ({
                     animate={{ opacity: 1, rotateY: 0, scale: 1 }}
                     exit={{ opacity: 0, rotateY: session.isFlipped ? 14 : -14, scale: 0.97 }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="bg-card border border-edge rounded-xl p-lg min-h-[320px] flex flex-col justify-between gap-md shadow-sm"
+                    className="rug-glass-card rounded-xl p-lg min-h-[320px] flex flex-col justify-between gap-md"
                   >
                     {/* Card Top Metadata */}
                     <div className="flex items-center justify-between gap-xs">
@@ -457,7 +457,7 @@ export const BookmarkFlashcardModal: React.FC<BookmarkFlashcardModalProps> = ({
 
           {/* Bottom Action Dock */}
           {!session.isComplete && currentCard && (
-            <footer className="relative z-20 shrink-0 px-md py-md bg-card/90 backdrop-blur-xl border-t border-hairline">
+            <footer className="relative z-20 shrink-0 px-md py-md rug-glass-bar border-t border-b-0">
               {!session.isFlipped ? (
                 <motion.button
                   whileTap={{ scale: 0.97 }}

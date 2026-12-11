@@ -124,7 +124,7 @@ export const TutorChatScreen: React.FC<TutorChatScreenProps> = ({
       />
 
       {/* Collapsible Top Split-Screen Simulation Stage */}
-      <section className="relative z-20 shrink-0 bg-card border-b border-edge px-md py-sm flex flex-col gap-sm">
+      <section className="relative z-20 shrink-0 rug-glass-bar px-md py-sm flex flex-col gap-sm">
         <div className="flex items-center justify-between gap-sm">
           <div className="flex items-center gap-xs min-w-0">
             <motion.button
@@ -132,7 +132,7 @@ export const TutorChatScreen: React.FC<TutorChatScreenProps> = ({
               type="button"
               onClick={onBack}
               aria-label="Go back"
-              className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface/80 transition-colors cursor-pointer"
             >
               <svg
                 className="w-4 h-4"
@@ -346,7 +346,7 @@ export const TutorChatScreen: React.FC<TutorChatScreenProps> = ({
         className="relative z-10 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-md px-md pt-md pb-6"
       >
         {/* Detected Vector Diagram Card */}
-        <article className="bg-card/85 backdrop-blur-xl border border-card ring-1 ring-line rounded-lg p-md flex items-center justify-between gap-sm">
+        <article className="rug-glass-card rounded-lg p-md flex items-center justify-between gap-sm">
           <div className="flex items-center gap-sm min-w-0">
             <div className="w-12 h-12 rounded-md bg-surface border border-hairline flex items-center justify-center shrink-0">
               <svg className="w-8 h-8" viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -381,7 +381,7 @@ export const TutorChatScreen: React.FC<TutorChatScreenProps> = ({
         </article>
 
         {/* Tutor Solution Card */}
-        <article className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md">
+        <article className="rug-glass-card rounded-lg p-md flex flex-col gap-md">
           {/* Block 1: Given & Target + Source Page Verification Pill */}
           <div className="flex items-start justify-between gap-xs">
             <div className="flex flex-wrap items-center gap-xs font-mono text-caption text-ink">
@@ -511,7 +511,7 @@ export const TutorChatScreen: React.FC<TutorChatScreenProps> = ({
               className={`rounded-lg p-md flex flex-col gap-xs ${
                 msg.role === 'user'
                   ? 'bg-night text-night-foreground ml-lg'
-                  : 'bg-card border border-hairline mr-sm'
+                  : 'rug-glass-card mr-sm'
               }`}
             >
               <div className="flex items-center justify-between gap-sm">
@@ -589,7 +589,7 @@ export const TutorChatScreen: React.FC<TutorChatScreenProps> = ({
               type="button"
               disabled={isSending}
               onClick={() => dispatchPrompt(q)}
-              className="h-7 px-3 text-[11px] font-semibold rounded-pill bg-card/90 text-ink2 border border-hairline hover:border-edge hover:text-ink whitespace-nowrap shrink-0 disabled:opacity-50 transition-colors cursor-pointer"
+              className="h-7 px-3 text-[11px] font-semibold rounded-pill rug-glass-card-subtle text-ink2 hover:border-edge hover:text-ink whitespace-nowrap shrink-0 disabled:opacity-50 transition-colors cursor-pointer"
             >
               {q}
             </motion.button>
@@ -598,7 +598,7 @@ export const TutorChatScreen: React.FC<TutorChatScreenProps> = ({
 
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-sm p-xs pl-md bg-card/95 backdrop-blur-xl border border-edge focus-within:border-orange focus-within:ring-2 focus-within:ring-orange/20 rounded-pill shadow-sm transition-all"
+          className="flex items-center gap-sm p-xs pl-md rug-glass-dock focus-within:border-orange focus-within:ring-2 focus-within:ring-orange/20 rounded-pill transition-all"
         >
           <input
             type="text"

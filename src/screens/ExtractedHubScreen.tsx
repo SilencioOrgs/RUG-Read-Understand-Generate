@@ -62,18 +62,22 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
 
   return (
     <div className="h-full w-full bg-surface relative overflow-hidden flex flex-col">
-      {/* Subtle Blurred Pastel Orbs */}
+      {/* Subtle Blurred Pastel Orbs for Ambient Glass Depth */}
       <div
-        className="pointer-events-none absolute -top-10 right-0 w-48 h-48 rounded-pill bg-green-pale blur-3xl opacity-45"
+        className="pointer-events-none absolute -top-12 right-0 w-56 h-56 rounded-pill bg-green-pale blur-3xl opacity-55"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-80 -left-12 w-48 h-48 rounded-pill bg-blue-pale blur-3xl opacity-45"
+        className="pointer-events-none absolute top-72 -left-14 w-56 h-56 rounded-pill bg-blue-pale blur-3xl opacity-55"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute bottom-16 right-4 w-48 h-48 rounded-pill bg-orange-pale blur-3xl opacity-35"
         aria-hidden="true"
       />
 
-      {/* Frosted Fixed Topbar */}
-      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 bg-card/85 backdrop-blur-xl border-b border-hairline">
+      {/* Frosted Glass Top App Bar */}
+      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 rug-glass-bar border-b">
         <span className="font-wordmark text-wordmark text-ink">RUG</span>
         <div className="flex items-center gap-xs">
           <motion.button
@@ -89,7 +93,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
             type="button"
             onClick={onOpenSettings}
             aria-label="Open settings"
-            className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -111,7 +115,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
       {/* Main ScrollView (bottom padding clears floating pill nav) */}
       <main className="relative z-10 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-md px-md pt-md pb-28">
         {/* Compact PDF Header Card */}
-        <section className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm shadow-[0_1px_3px_rgba(10,10,10,0.04)]">
+        <section className="rug-glass-card border rounded-lg p-md flex flex-col gap-sm">
           <div className="flex items-center justify-between gap-sm">
             <motion.button
               whileTap={{ scale: 0.985 }}
@@ -222,7 +226,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                   animate={{ opacity: 1, y: 0 }}
                   transition={getCardSlideInTransition(idx)}
                   whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
-                  className="bg-card border border-edge rounded-lg p-md flex flex-col gap-sm shadow-[0_2px_8px_rgba(10,10,10,0.06)] hover:shadow-[0_8px_22px_rgba(10,10,10,0.09)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.36)] transition-shadow duration-200 ease-out"
+                  className="rug-glass-card border rounded-lg p-md flex flex-col gap-sm hover:shadow-[0_8px_22px_rgba(10,10,10,0.09)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.36)] transition-shadow duration-200 ease-out"
                 >
                   <div className="flex items-center justify-between gap-xs">
                     <div className="flex items-center gap-xs">
@@ -295,7 +299,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                 whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
                 whileTap={{ scale: 0.985 }}
                 onClick={() => onSelectExample(ex.id)}
-                className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm cursor-pointer hover:border-edge shadow-[0_1px_3px_rgba(10,10,10,0.04)] hover:shadow-[0_6px_18px_rgba(10,10,10,0.07)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.32)] transition-[border-color,box-shadow] duration-200 ease-out"
+                className="rug-glass-card border rounded-lg p-md flex flex-col gap-sm cursor-pointer hover:border-edge hover:shadow-[0_6px_18px_rgba(10,10,10,0.07)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.32)] transition-[border-color,box-shadow] duration-200 ease-out"
               >
                 <div className="flex items-center gap-xs">
                   <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-blue-pale text-ink">

@@ -66,15 +66,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         aria-hidden="true"
       />
 
-      {/* Frosted Fixed Header */}
-      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 bg-card/85 backdrop-blur-xl border-b border-hairline">
+      {/* Frosted Glass Fixed Header */}
+      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 rug-glass-bar border-b">
         <div className="flex items-center gap-sm">
           <motion.button
             whileTap={{ scale: 0.92 }}
             type="button"
             onClick={onBack}
             aria-label="Go back"
-            className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -99,7 +99,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       {/* Main ScrollView */}
       <main className="relative z-10 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-md px-md pt-md pb-lg">
         {/* Appearance & Late-Night Dark Theme Card */}
-        <section className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm">
+        <section className="rug-glass-card border rounded-lg p-md flex flex-col gap-sm">
           <div className="flex items-center justify-between gap-sm">
             <div className="flex items-center gap-sm min-w-0">
               <div
@@ -155,7 +155,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           whileTap={{ scale: 0.985 }}
           type="button"
           onClick={cycleCalculatorModel}
-          className="w-full text-left bg-card border border-hairline rounded-lg p-md flex items-center justify-between gap-sm hover:bg-surface/40 transition-colors cursor-pointer"
+          className="w-full text-left rug-glass-card border rounded-lg p-md flex items-center justify-between gap-sm hover:border-edge transition-colors cursor-pointer"
         >
           <div className="flex flex-col min-w-0">
             <span className="font-title text-section-title text-ink">Default Scientific Calculator</span>
@@ -181,7 +181,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </motion.button>
 
         {/* Math & Visual Preferences */}
-        <section className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md">
+        <section className="rug-glass-card border rounded-lg p-md flex flex-col gap-md">
           <h2 className="font-title text-card-title text-ink">Math &amp; Visual Preferences</h2>
 
           <div className="flex items-center justify-between gap-sm pb-sm border-b border-hairline">
@@ -226,7 +226,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </section>
 
         {/* Library Management */}
-        <section className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md">
+        <section className="rug-glass-card border rounded-lg p-md flex flex-col gap-md">
           <h2 className="font-title text-card-title text-ink">Library Management</h2>
 
           <div className="flex items-center justify-between gap-sm pb-sm border-b border-hairline">

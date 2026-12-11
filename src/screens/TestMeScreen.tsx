@@ -104,7 +104,7 @@ export const TestMeScreen: React.FC<TestMeScreenProps> = ({
       />
 
       {/* Top Fixed Header */}
-      <header className="relative z-20 shrink-0 min-h-[60px] flex flex-col justify-center gap-sm px-md py-3 bg-card/85 backdrop-blur-xl border-b border-hairline">
+      <header className="relative z-20 shrink-0 min-h-[60px] flex flex-col justify-center gap-sm px-md py-3 rug-glass-bar">
         <div className="flex items-center justify-between gap-sm">
           <div className="flex items-center gap-xs">
             <motion.button
@@ -112,7 +112,7 @@ export const TestMeScreen: React.FC<TestMeScreenProps> = ({
               type="button"
               onClick={onBack}
               aria-label="Go back"
-              className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface/80 transition-colors cursor-pointer"
             >
               <svg
                 className="w-4 h-4"
@@ -154,7 +154,7 @@ export const TestMeScreen: React.FC<TestMeScreenProps> = ({
             className="flex flex-col gap-md"
           >
             {/* Problem Card */}
-            <article className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm">
+            <article className="rug-glass-card rounded-lg p-md flex flex-col gap-sm">
               <div className="flex items-center justify-between gap-xs">
                 <span className="font-caption text-caption text-ink2 truncate">{q.sourceTag}</span>
                 <div className="flex items-center gap-xs shrink-0">
@@ -182,11 +182,11 @@ export const TestMeScreen: React.FC<TestMeScreenProps> = ({
             </article>
 
             {/* Guided Step Check */}
-            <section className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md">
+            <section className="rug-glass-card rounded-lg p-md flex flex-col gap-md">
               <h2 className="font-title text-section-title text-ink">Guided Step Check</h2>
 
               {/* Step 1 Verified */}
-              <div className="bg-surface rounded-md p-sm border border-hairline flex items-center justify-between gap-sm">
+              <div className="rug-glass-card-subtle rounded-md p-sm flex items-center justify-between gap-sm">
                 <div className="flex flex-col gap-xs">
                   <span className="font-caption text-caption text-ink2">{q.verifiedStepLabel}</span>
                   <span className="font-display text-meta text-ink tabular-nums">{q.verifiedStepMath}</span>
@@ -247,7 +247,7 @@ export const TestMeScreen: React.FC<TestMeScreenProps> = ({
             </section>
 
             {/* 2x2 Multiple-Choice Final Answer Pills */}
-            <section className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm">
+            <section className="rug-glass-card rounded-lg p-md flex flex-col gap-sm">
               <h2 className="font-title text-section-title text-ink">Final Value</h2>
               <div className="grid grid-cols-2 gap-sm">
                 {q.choices.map((choice, idx) => {

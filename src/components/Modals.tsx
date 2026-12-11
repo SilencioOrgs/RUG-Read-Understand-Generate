@@ -43,7 +43,7 @@ export const ImportSourceSheet: React.FC<ImportSourceSheetProps> = ({
             exit={{ y: '100%' }}
             transition={SHEET_SPRING}
             onClick={(e) => e.stopPropagation()}
-            className="w-full bg-card/95 backdrop-blur-2xl rounded-t-xl border-t border-card p-lg flex flex-col gap-md shadow-sm"
+            className="w-full rug-glass-bar border-t border-b-0 rounded-t-xl p-lg flex flex-col gap-md"
           >
             <div className="w-10 h-1 bg-edge rounded-pill mx-auto" aria-hidden="true" />
 
@@ -199,7 +199,7 @@ export const ImportPdfModal: React.FC<ImportPdfModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={MODAL_SPRING}
-            className="relative w-full bg-card/95 backdrop-blur-2xl rounded-xl border border-card p-lg shadow-sm flex flex-col gap-md"
+            className="relative w-full rug-glass-card rounded-xl p-lg flex flex-col gap-md"
           >
             <header className="flex items-center justify-between gap-sm">
               <h1 id="import-modal-title" className="font-title text-card-title text-ink">
@@ -351,7 +351,7 @@ export const LibrarySwitcherModal: React.FC<LibrarySwitcherModalProps> = ({
             exit={{ y: '100%' }}
             transition={SHEET_SPRING}
             onClick={(e) => e.stopPropagation()}
-            className="w-full bg-card/95 backdrop-blur-2xl rounded-t-xl border-t border-card p-lg flex flex-col gap-md shadow-sm"
+            className="w-full rug-glass-bar border-t border-b-0 rounded-t-xl p-lg flex flex-col gap-md"
           >
             <div className="w-10 h-1 bg-edge rounded-pill mx-auto" aria-hidden="true" />
 
@@ -538,7 +538,7 @@ export const TestMeSummaryModal: React.FC<TestMeSummaryModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 10 }}
             transition={MODAL_SPRING}
-            className="w-full bg-card/95 backdrop-blur-2xl rounded-xl border border-card ring-1 ring-line p-lg shadow-sm flex flex-col gap-md"
+            className="w-full rug-glass-card rounded-xl p-lg flex flex-col gap-md"
           >
             <div className="flex items-center justify-between gap-sm">
               <span className="font-title text-section-title text-ink">Session Complete</span>
@@ -616,7 +616,7 @@ export const ClearCacheModal: React.FC<ClearCacheModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={MODAL_SPRING}
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-xl p-md bg-card border border-hairline shadow-sm flex flex-col gap-md"
+            className="w-full rounded-xl p-md rug-glass-card flex flex-col gap-md"
           >
             <div className="flex items-center justify-between gap-sm">
               <h2 className="font-title text-section-title text-ink">Clear Simulation Cache?</h2>

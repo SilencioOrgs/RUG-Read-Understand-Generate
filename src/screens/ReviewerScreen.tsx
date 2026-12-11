@@ -55,25 +55,29 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
 
   return (
     <div className="h-full w-full bg-surface relative overflow-hidden flex flex-col">
-      {/* Subtle Blurred Pastel Orbs */}
+      {/* Subtle Blurred Pastel Orbs for Ambient Glass Depth */}
       <div
-        className="pointer-events-none absolute -top-10 -left-10 w-48 h-48 rounded-pill bg-green-pale blur-3xl opacity-45"
+        className="pointer-events-none absolute -top-10 -left-10 w-56 h-56 rounded-pill bg-green-pale blur-3xl opacity-55"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-20 -right-10 w-48 h-48 rounded-pill bg-red-pale blur-3xl opacity-40"
+        className="pointer-events-none absolute top-64 -right-12 w-52 h-52 rounded-pill bg-blue-pale blur-3xl opacity-45"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute bottom-20 -right-10 w-52 h-52 rounded-pill bg-red-pale blur-3xl opacity-45"
         aria-hidden="true"
       />
 
-      {/* Frosted Fixed Topbar */}
-      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 bg-card/85 backdrop-blur-xl border-b border-hairline">
+      {/* Frosted Glass Top App Bar */}
+      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 rug-glass-bar border-b">
         <div className="flex items-center gap-sm min-w-0">
           <motion.button
             whileTap={{ scale: 0.92 }}
             type="button"
             onClick={onBack}
             aria-label="Go back"
-            className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -145,7 +149,7 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: SMOOTH_EASE }}
-              className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md shadow-[0_1px_3px_rgba(10,10,10,0.04)]"
+              className="rug-glass-card border rounded-lg p-md flex flex-col gap-md"
             >
               <div className="flex items-center justify-between gap-xs">
                 <h2 className="font-title text-card-title text-ink truncate">
@@ -201,7 +205,7 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
                         transition={getCardSlideInTransition(idx)}
                         whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
                         data-testid={`reviewer-equation-card-${formula.id}`}
-                        className="group bg-surface rounded-base p-md flex flex-col gap-sm border border-hairline hover:border-edge hover:bg-card/85 hover:shadow-[0_6px_18px_rgba(10,10,10,0.06)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-[border-color,background-color,box-shadow] duration-200 ease-out"
+                        className="group rug-glass-card-subtle rounded-base p-md flex flex-col gap-sm border border-hairline hover:border-edge hover:bg-card/85 hover:shadow-[0_6px_18px_rgba(10,10,10,0.06)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-[border-color,background-color,box-shadow] duration-200 ease-out"
                       >
                         {/* Header Row: Formula Name + Actions */}
                         <div className="flex items-center justify-between gap-xs">
@@ -359,7 +363,7 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: SMOOTH_EASE }}
               whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
-              className="bg-card border border-hairline hover:border-edge rounded-lg p-md flex flex-col gap-sm hover:shadow-[0_6px_18px_rgba(10,10,10,0.06)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-[border-color,box-shadow] duration-200 ease-out"
+              className="rug-glass-card border hover:border-edge rounded-lg p-md flex flex-col gap-sm hover:shadow-[0_6px_18px_rgba(10,10,10,0.06)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-[border-color,box-shadow] duration-200 ease-out"
             >
               <div className="flex items-center justify-between">
                 <h2 className="font-title text-section-title text-ink">Dimensional Units Check</h2>
@@ -373,16 +377,18 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
         </AnimatePresence>
       </main>
 
-      {/* Pinned Bottom CTA */}
+      {/* Pinned Frosted Glass Bottom Action Bar */}
       <footer className="absolute bottom-4 left-4 right-4 z-30">
-        <motion.button
-          whileTap={{ scale: 0.98 }}
-          type="button"
-          onClick={onQuizMe}
-          className="w-full h-11 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground shadow-sm hover:bg-night2 transition-colors cursor-pointer"
-        >
-          <span>Quiz Me on This Reviewer</span>
-        </motion.button>
+        <div className="rug-glass-dock p-1.5 rounded-pill">
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            type="button"
+            onClick={onQuizMe}
+            className="w-full h-11 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground shadow-sm hover:bg-night2 transition-colors cursor-pointer"
+          >
+            <span>Quiz Me on This Reviewer</span>
+          </motion.button>
+        </div>
       </footer>
     </div>
   );

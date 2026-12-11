@@ -73,15 +73,15 @@ export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
 
   return (
     <div className="h-full w-full bg-surface relative overflow-hidden flex flex-col">
-      {/* Frosted Fixed Topbar */}
-      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 bg-card/85 backdrop-blur-xl border-b border-hairline">
+      {/* Frosted Glass Top App Bar */}
+      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 rug-glass-bar border-b">
         <div className="flex items-center gap-xs min-w-0">
           <motion.button
             whileTap={{ scale: 0.92 }}
             type="button"
             onClick={onBack}
             aria-label="Go back"
-            className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -252,9 +252,9 @@ export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
         </AnimatePresence>
       </main>
 
-      {/* Bottom Page Scrubber */}
+      {/* Bottom Frosted Glass Page Scrubber */}
       <footer className="absolute bottom-4 left-4 right-4 z-30">
-        <div className="flex items-center justify-between gap-sm p-xs bg-card/90 backdrop-blur-xl border border-card ring-1 ring-line rounded-pill shadow-sm">
+        <div className="flex items-center justify-between gap-sm p-xs rug-glass-dock rounded-pill">
           <motion.button
             whileTap={{ scale: 0.94 }}
             type="button"

@@ -84,14 +84,14 @@ export const SciCalcGuideScreen: React.FC<SciCalcGuideScreenProps> = ({
       />
 
       {/* Frosted Fixed Topbar */}
-      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 bg-card/85 backdrop-blur-xl border-b border-hairline">
+      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 rug-glass-bar">
         <div className="flex items-center gap-sm min-w-0">
           <motion.button
             whileTap={{ scale: 0.92 }}
             type="button"
             onClick={onBack}
             aria-label="Go back"
-            className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface/80 transition-colors cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -168,7 +168,7 @@ export const SciCalcGuideScreen: React.FC<SciCalcGuideScreenProps> = ({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22 }}
-          className="bg-card/90 backdrop-blur-xl border border-card ring-1 ring-line rounded-xl p-md flex flex-col gap-md shadow-sm"
+          className="rug-glass-card rounded-xl p-md flex flex-col gap-md"
         >
           <div className="flex items-start justify-between gap-sm">
             <h2 className="font-title text-section-title text-ink text-balance">{selectedTechnique.title}</h2>
@@ -287,7 +287,7 @@ export const SciCalcGuideScreen: React.FC<SciCalcGuideScreenProps> = ({
                 <motion.article
                   key={tech.id}
                   layout
-                  className="bg-card border border-hairline rounded-lg p-md flex items-center justify-between gap-sm"
+                  className="rug-glass-card rounded-lg p-md flex items-center justify-between gap-sm"
                 >
                   <div className="flex flex-col gap-xs min-w-0">
                     <span

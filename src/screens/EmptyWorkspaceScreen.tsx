@@ -25,7 +25,7 @@ export const EmptyWorkspaceScreen: React.FC<EmptyWorkspaceScreenProps> = ({
       />
 
       {/* Frosted Fixed Topbar */}
-      <header className="relative z-20 shrink-0 flex items-center justify-between gap-sm px-md py-md bg-card/85 backdrop-blur-xl border-b border-hairline">
+      <header className="relative z-20 shrink-0 flex items-center justify-between gap-sm px-md py-md rug-glass-bar">
         <motion.button
           whileTap={{ scale: 0.95 }}
           type="button"
@@ -46,7 +46,7 @@ export const EmptyWorkspaceScreen: React.FC<EmptyWorkspaceScreenProps> = ({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28 }}
-          className="bg-card/85 backdrop-blur-xl border border-card ring-1 ring-line rounded-lg p-lg text-center flex flex-col items-center gap-md shadow-sm"
+          className="rug-glass-card rounded-lg p-lg text-center flex flex-col items-center gap-md"
         >
           <div className="w-14 h-14 rounded-base bg-surface border border-hairline flex items-center justify-center">
             <svg
@@ -99,7 +99,7 @@ export const EmptyWorkspaceScreen: React.FC<EmptyWorkspaceScreenProps> = ({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.08 }}
-          className="bg-card border border-hairline rounded-base p-md flex flex-col gap-sm"
+          className="rug-glass-card rounded-base p-md flex flex-col gap-sm"
         >
           <div className="flex items-center justify-between gap-sm">
             <span className="font-title text-section-title text-ink">New Here? Try a Sample</span>

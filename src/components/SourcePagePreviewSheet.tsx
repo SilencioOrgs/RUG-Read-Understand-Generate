@@ -57,7 +57,7 @@ export const SourcePagePreviewSheet: React.FC<SourcePagePreviewSheetProps> = ({
             exit={{ y: '100%' }}
             transition={SHEET_SPRING}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-h-[88%] bg-card/95 backdrop-blur-2xl rounded-t-xl border-t border-card p-md pb-lg flex flex-col gap-md shadow-sm"
+            className="w-full max-h-[88%] rug-glass-bar border-t border-b-0 rounded-t-xl p-md pb-lg flex flex-col gap-md"
           >
             <div className="w-10 h-1 bg-edge rounded-pill mx-auto shrink-0" aria-hidden="true" />
 

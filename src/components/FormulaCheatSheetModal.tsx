@@ -162,14 +162,14 @@ export const FormulaCheatSheetModal: React.FC<FormulaCheatSheetModalProps> = ({
           />
 
           {/* Top Bar (Screen Only) */}
-          <header className="print-hide relative z-20 shrink-0 min-h-[60px] px-md py-3 bg-card/90 backdrop-blur-xl border-b border-hairline flex items-center justify-between gap-sm">
+          <header className="print-hide relative z-20 shrink-0 min-h-[60px] px-md py-3 rug-glass-bar border-b flex items-center justify-between gap-sm">
             <div className="flex items-center gap-sm min-w-0">
               <motion.button
                 whileTap={{ scale: 0.92 }}
                 type="button"
                 onClick={onClose}
                 aria-label="Close formula cheat sheet"
-                className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
               >
                 <svg
                   className="w-4 h-4"
@@ -528,7 +528,7 @@ export const FormulaCheatSheetModal: React.FC<FormulaCheatSheetModalProps> = ({
 
           {/* Bottom Export & Print Dock (Screen Only) */}
           {groups.length > 0 && (
-            <footer className="print-hide relative z-20 shrink-0 px-md py-3 bg-card/92 backdrop-blur-xl border-t border-hairline grid grid-cols-2 gap-sm">
+            <footer className="print-hide relative z-20 shrink-0 px-md py-3 rug-glass-bar border-t grid grid-cols-2 gap-sm">
               <motion.button
                 whileTap={{ scale: 0.96 }}
                 type="button"

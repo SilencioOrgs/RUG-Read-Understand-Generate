@@ -141,6 +141,80 @@
   --color-red-pale: #422022;
 }
 
+/* Lightweight Dual-Theme Glassmorphism Surfaces */
+:root {
+  --glass-bar-bg: rgba(255, 255, 255, 0.72);
+  --glass-bar-border: rgba(255, 255, 255, 0.78);
+  --glass-bar-divider: rgba(10, 10, 10, 0.06);
+  --glass-bar-shadow: 0 4px 18px rgba(10, 10, 10, 0.045);
+
+  --glass-dock-bg: rgba(255, 255, 255, 0.74);
+  --glass-dock-border: rgba(255, 255, 255, 0.88);
+  --glass-dock-inset: rgba(255, 255, 255, 0.92);
+  --glass-dock-shadow: 0 10px 28px rgba(10, 10, 10, 0.09), 0 1px 3px rgba(10, 10, 10, 0.06);
+
+  --glass-card-bg: rgba(255, 255, 255, 0.76);
+  --glass-card-border: rgba(255, 255, 255, 0.84);
+  --glass-card-ring: rgba(10, 10, 10, 0.06);
+  --glass-card-inset: rgba(255, 255, 255, 0.9);
+  --glass-card-shadow: 0 2px 10px rgba(10, 10, 10, 0.04);
+
+  --glass-subtle-bg: rgba(246, 245, 242, 0.66);
+  --glass-subtle-inset: rgba(255, 255, 255, 0.72);
+}
+
+.dark {
+  --glass-bar-bg: rgba(22, 22, 20, 0.72);
+  --glass-bar-border: rgba(255, 255, 255, 0.09);
+  --glass-bar-divider: rgba(255, 255, 255, 0.08);
+  --glass-bar-shadow: 0 6px 22px rgba(0, 0, 0, 0.36);
+
+  --glass-dock-bg: rgba(26, 26, 24, 0.76);
+  --glass-dock-border: rgba(255, 255, 255, 0.13);
+  --glass-dock-inset: rgba(255, 255, 255, 0.10);
+  --glass-dock-shadow: 0 12px 30px rgba(0, 0, 0, 0.46), 0 1px 3px rgba(0, 0, 0, 0.32);
+
+  --glass-card-bg: rgba(27, 27, 25, 0.70);
+  --glass-card-border: rgba(255, 255, 255, 0.10);
+  --glass-card-ring: rgba(255, 255, 255, 0.05);
+  --glass-card-inset: rgba(255, 255, 255, 0.08);
+  --glass-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
+
+  --glass-subtle-bg: rgba(20, 20, 18, 0.62);
+  --glass-subtle-inset: rgba(255, 255, 255, 0.06);
+}
+
+.rug-glass-bar {
+  background-color: var(--glass-bar-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+  border-color: var(--glass-bar-divider);
+  box-shadow: inset 0 1px 0 var(--glass-bar-border), var(--glass-bar-shadow);
+}
+
+.rug-glass-dock {
+  background-color: var(--glass-dock-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid var(--glass-dock-border);
+  box-shadow: inset 0 1px 0 var(--glass-dock-inset), var(--glass-dock-shadow);
+}
+
+.rug-glass-card {
+  background-color: var(--glass-card-bg);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+  border-color: var(--glass-card-ring);
+  box-shadow: inset 0 1px 0 var(--glass-card-inset), var(--glass-card-shadow);
+}
+
+.rug-glass-card-subtle {
+  background-color: var(--glass-subtle-bg);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  backdrop-filter: blur(6px) saturate(120%);
+  box-shadow: inset 0 1px 0 var(--glass-subtle-inset);
+}
+
 /* Native mobile / React Native ScrollView ergonomics */
 html,
 body,
@@ -318,6 +392,16 @@ input[type="range"].rug-slider::-moz-range-thumb {
   .rug-print-item {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .rug-glass-bar,
+  .rug-glass-dock,
+  .rug-glass-card,
+  .rug-glass-card-subtle {
+    background-color: #ffffff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
   }
 }
 

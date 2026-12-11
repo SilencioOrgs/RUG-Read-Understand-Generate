@@ -45,7 +45,7 @@ export const SciCalcCoachScreen: React.FC<SciCalcCoachScreenProps> = ({
               type="button"
               onClick={onBackToChat}
               aria-label="Go back"
-              className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface/80 transition-colors cursor-pointer"
             >
               <svg
                 className="w-4 h-4"
@@ -67,7 +67,7 @@ export const SciCalcCoachScreen: React.FC<SciCalcCoachScreenProps> = ({
           </span>
         </div>
 
-        <div className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-sm">
+        <div className="rug-glass-card rounded-lg p-md flex flex-col gap-sm">
           <span className="font-caption text-caption text-ink2">Governing Substitution</span>
           <div className="font-display text-math-display text-ink flex items-center gap-xs">
             <span>{example.calcExpression}</span>
@@ -89,7 +89,7 @@ export const SciCalcCoachScreen: React.FC<SciCalcCoachScreenProps> = ({
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
         aria-label="Scientific Calculator Keystroke Coach"
-        className="relative z-20 shrink-0 bg-card/95 backdrop-blur-xl border-t border-card ring-1 ring-line rounded-t-xl px-md pt-sm pb-lg shadow-sm flex flex-col gap-md"
+        className="relative z-20 shrink-0 rug-glass-bar border-t border-b-0 rounded-t-xl px-md pt-sm pb-lg flex flex-col gap-md"
       >
         <div className="w-10 h-1 bg-edge rounded-pill mx-auto" aria-hidden="true" />
 

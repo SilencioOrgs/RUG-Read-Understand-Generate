@@ -30,7 +30,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       />
 
       {/* Top Bar */}
-      <header className="relative z-10 shrink-0 flex items-center justify-between gap-sm px-md pt-lg pb-sm">
+      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 rug-glass-bar">
         <span className="font-wordmark text-wordmark text-ink">RUG</span>
         <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-blue-pale text-ink">
           Eng. Suite
@@ -63,10 +63,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={() => onSelectStudyMode('words')}
-              className={`bg-card rounded-lg p-md flex flex-col gap-xs text-left transition-all cursor-pointer ${
+              className={`rug-glass-card rounded-lg p-md flex flex-col gap-xs text-left transition-all cursor-pointer ${
                 studyMode === 'words'
-                  ? 'border-2 border-night shadow-sm'
-                  : 'border border-hairline hover:border-edge'
+                  ? '!border-2 !border-night'
+                  : 'hover:border-edge'
               }`}
             >
               <div className="flex items-center justify-between w-full">
@@ -102,10 +102,10 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
               type="button"
               whileTap={{ scale: 0.97 }}
               onClick={() => onSelectStudyMode('math')}
-              className={`bg-card rounded-lg p-md flex flex-col gap-xs text-left transition-all cursor-pointer ${
+              className={`rug-glass-card rounded-lg p-md flex flex-col gap-xs text-left transition-all cursor-pointer ${
                 studyMode === 'math'
-                  ? 'border-2 border-night shadow-sm'
-                  : 'border border-hairline hover:border-edge'
+                  ? '!border-2 !border-night'
+                  : 'hover:border-edge'
               }`}
             >
               <div className="flex items-center justify-between w-full">
@@ -142,7 +142,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
         <motion.article
           whileTap={{ scale: 0.985 }}
           onClick={onOpenSciCalcGuide}
-          className="bg-card/85 backdrop-blur-xl border border-edge rounded-xl p-md flex flex-col gap-sm shadow-sm cursor-pointer hover:border-night/40 transition-colors"
+          className="rug-glass-card rounded-xl p-md flex flex-col gap-sm cursor-pointer hover:border-night/40 transition-colors"
         >
           <div className="flex items-start justify-between gap-sm">
             <div className="flex flex-col">
@@ -207,7 +207,7 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
       </main>
 
       {/* C. Bottom Primary CTA */}
-      <footer className="relative z-10 shrink-0 px-md pb-lg pt-sm flex flex-col items-center gap-sm">
+      <footer className="relative z-20 shrink-0 px-md pb-md pt-sm rug-glass-bar border-t border-b-0 flex flex-col items-center gap-xs">
         <motion.button
           whileTap={{ scale: 0.98 }}
           type="button"

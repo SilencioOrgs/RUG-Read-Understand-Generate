@@ -91,7 +91,7 @@ export const BottomPillNav: React.FC<BottomPillNavProps> = ({ activeScreen, onNa
       aria-label="Main Navigation"
       className="absolute bottom-4 left-4 right-4 z-30 pointer-events-none"
     >
-      <div className="pointer-events-auto grid grid-cols-4 gap-xs p-xs bg-card/90 backdrop-blur-xl border border-card ring-1 ring-line rounded-pill shadow-sm">
+      <div className="pointer-events-auto grid grid-cols-4 gap-xs p-xs rug-glass-dock rounded-pill">
         {items.map((item) => {
           const active = activeScreen === item.id;
           return (

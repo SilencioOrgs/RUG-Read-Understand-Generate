@@ -84,13 +84,13 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
 
       {/* Quick Study Actions: Plot Curves, Cheat Sheet & Flashcards */}
       {bookmarks.length > 0 && (
-        <div className="grid grid-cols-3 gap-xs">
+        <div className="rug-glass-dock p-1 rounded-pill grid grid-cols-3 gap-xs">
           <motion.button
             whileTap={{ scale: 0.96 }}
             type="button"
             onClick={() => onOpenPlotter(visibleBookmarks[0] ?? bookmarks[0])}
             aria-label="Open interactive curve plotter"
-            className="h-9 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-orange-pale text-ink border border-orange/35 hover:opacity-90 transition-opacity cursor-pointer"
+            className="h-8 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-orange-pale text-ink border border-orange/35 hover:opacity-90 transition-opacity cursor-pointer"
           >
             <svg
               className="w-3.5 h-3.5 shrink-0"
@@ -113,7 +113,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
             type="button"
             onClick={onOpenCheatSheet}
             aria-label="Open formula cheat sheet"
-            className="h-9 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-card text-ink border border-edge hover:bg-stone/50 transition-colors cursor-pointer"
+            className="h-8 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-card/85 text-ink border border-edge/80 hover:bg-stone/50 transition-colors cursor-pointer"
           >
             <svg
               className="w-3.5 h-3.5 shrink-0"
@@ -143,7 +143,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
               )
             }
             aria-label="Start flashcard review"
-            className="h-9 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
+            className="h-8 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
           >
             <svg
               className="w-3.5 h-3.5 shrink-0"
@@ -167,7 +167,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
       {bookmarks.length > 0 && (
         <div className="flex flex-col gap-xs">
           {/* Keyword Search Input */}
-          <div className="h-10 px-3 rounded-pill bg-card border border-edge focus-within:border-orange focus-within:ring-2 focus-within:ring-orange/20 flex items-center gap-2 transition-all">
+          <div className="h-10 px-3 rounded-pill rug-glass-card border border-edge/80 focus-within:border-orange focus-within:ring-2 focus-within:ring-orange/20 flex items-center gap-2 transition-all">
             <svg
               className="w-4 h-4 text-ink2 shrink-0"
               viewBox="0 0 24 24"
@@ -320,7 +320,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                   exit={{ opacity: 0, scale: 0.94 }}
                   transition={getCardSlideInTransition(idx, 0.04)}
                   whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
-                  className="group snap-start shrink-0 w-[264px] bg-card border border-hairline hover:border-edge rounded-lg p-md flex flex-col justify-between gap-sm shadow-[0_1px_3px_rgba(10,10,10,0.04)] hover:shadow-[0_8px_20px_rgba(10,10,10,0.08)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.34)] transition-[border-color,box-shadow] duration-200 ease-out"
+                  className="group snap-start shrink-0 w-[264px] rug-glass-card border hover:border-edge rounded-lg p-md flex flex-col justify-between gap-sm hover:shadow-[0_8px_20px_rgba(10,10,10,0.08)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.34)] transition-[border-color,box-shadow] duration-200 ease-out"
                 >
                   {/* Top Badges & Unbookmark */}
                   <div className="flex items-center justify-between gap-xs">

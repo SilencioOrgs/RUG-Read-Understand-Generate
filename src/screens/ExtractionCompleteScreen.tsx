@@ -28,14 +28,14 @@ export const ExtractionCompleteScreen: React.FC<ExtractionCompleteScreenProps> =
       />
 
       {/* Frosted Fixed Topbar */}
-      <header className="relative z-20 shrink-0 flex items-center justify-between gap-sm px-md py-md bg-card/85 backdrop-blur-xl border-b border-hairline">
+      <header className="relative z-20 shrink-0 flex items-center justify-between gap-sm px-md py-md rug-glass-bar">
         <div className="flex items-center gap-sm">
           <motion.button
             whileTap={{ scale: 0.92 }}
             type="button"
             onClick={onBack}
             aria-label="Go back"
-            className="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface/80 transition-colors cursor-pointer"
           >
             <svg
               className="w-4 h-4"
@@ -63,7 +63,7 @@ export const ExtractionCompleteScreen: React.FC<ExtractionCompleteScreenProps> =
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-          className="bg-card/90 backdrop-blur-xl border border-card ring-1 ring-line rounded-xl p-lg shadow-sm flex flex-col gap-md"
+          className="rug-glass-card rounded-xl p-lg flex flex-col gap-md"
         >
           <div className="flex items-center justify-between gap-sm">
             <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-green-pale text-ink">
@@ -84,7 +84,7 @@ export const ExtractionCompleteScreen: React.FC<ExtractionCompleteScreenProps> =
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-surface rounded-base p-md border border-hairline flex flex-col gap-xs"
+              className="rug-glass-card-subtle rounded-base p-md flex flex-col gap-xs"
             >
               <span className="font-title text-card-title text-ink tabular-nums">
                 {pdf.id === 'engphys-ch04' ? 12 : pdf.examples.length}
@@ -95,7 +95,7 @@ export const ExtractionCompleteScreen: React.FC<ExtractionCompleteScreenProps> =
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.16 }}
-              className="bg-surface rounded-base p-md border border-hairline flex flex-col gap-xs"
+              className="rug-glass-card-subtle rounded-base p-md flex flex-col gap-xs"
             >
               <span className="font-title text-card-title text-ink tabular-nums">{pdf.diagramCount}</span>
               <span className="font-caption text-caption text-ink2">Diagrams Detected</span>
