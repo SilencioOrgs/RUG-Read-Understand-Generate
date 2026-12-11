@@ -1,0 +1,323 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-page: #ffffff;
+  --color-surface: #f2f1ee;
+  --color-cream: #f2f1ee;
+  --color-paper: #f2f1ee;
+  --color-stone: #e3e1de;
+  --color-card: #ffffff;
+  --color-hairline: #ececec;
+  --color-edge: #d5d4d2;
+  --color-line: rgba(0, 0, 0, 0.08);
+  --color-ink: #0a0a0a;
+  --color-ink2: #404040;
+  --color-muted: #737373;
+  --color-tertiary: #a3a3a3;
+  --color-night: #1a1a1a;
+  --color-night2: #2a2a2a;
+  --color-night-foreground: #ffffff;
+  --color-calc-shell: #181817;
+  --color-calc-well: #262624;
+  --color-calc-ink: #f4f3ef;
+  --color-calc-lcd: #9ae6b4;
+  --color-calc-muted: #a3a19a;
+  --color-calc-border: #3a3936;
+  --color-orange: #e96e3a;
+  --color-orange-dark: #d35722;
+  --color-orange-pale: #ffd6c5;
+  --color-green: #3aa65e;
+  --color-green-pale: #b8e9c8;
+  --color-blue: #3f96f3;
+  --color-blue-pale: #c5e0fc;
+  --color-purple: #a27aff;
+  --color-purple-pale: #e4d9fc;
+  --color-yellow: #ffa800;
+  --color-yellow-pale: #fde3af;
+  --color-red: #ed6f68;
+  --color-red-pale: #ffccc9;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-base: 18px;
+  --radius-lg: 22px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  --font-wordmark: "Unbounded", sans-serif;
+  --font-title: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-meta: "Inter", sans-serif;
+  --font-caption: "Inter", sans-serif;
+  --font-display: "STIX Two Text", serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --text-wordmark: 1.125rem;
+  --text-wordmark--line-height: 1;
+  --text-wordmark--letter-spacing: -0.02em;
+  --text-wordmark--font-weight: 800;
+
+  --text-page-title: 1.75rem;
+  --text-page-title--line-height: 1.12;
+  --text-page-title--letter-spacing: -0.035em;
+  --text-page-title--font-weight: 700;
+
+  --text-card-title: 1.25rem;
+  --text-card-title--line-height: 1.18;
+  --text-card-title--letter-spacing: -0.03em;
+  --text-card-title--font-weight: 700;
+
+  --text-section-title: 1rem;
+  --text-section-title--line-height: 1.3;
+  --text-section-title--letter-spacing: -0.025em;
+  --text-section-title--font-weight: 600;
+
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: -0.02em;
+  --text-body--font-weight: 500;
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.4;
+  --text-meta--letter-spacing: -0.015em;
+  --text-meta--font-weight: 500;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 500;
+
+  --text-math-display: 1.125rem;
+  --text-math-display--line-height: 1.6;
+  --text-math-display--font-weight: 500;
+
+  --text-mono: 0.8125rem;
+  --text-mono--line-height: 1.4;
+  --text-mono--font-weight: 500;
+}
+
+/* Warm Obsidian Dark Theme for Late-Night Studying */
+.dark {
+  --color-page: #0e0e0d;
+  --color-surface: #121211;
+  --color-cream: #121211;
+  --color-paper: #121211;
+  --color-stone: #272624;
+  --color-card: #1b1b19;
+  --color-hairline: #2a2927;
+  --color-edge: #3d3b37;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-ink: #f4f3ef;
+  --color-ink2: #b8b5ad;
+  --color-muted: #8f8c85;
+  --color-tertiary: #706d67;
+  --color-night: #f4f3ef;
+  --color-night2: #e2e0da;
+  --color-night-foreground: #121211;
+  --color-calc-shell: #0f0f0e;
+  --color-calc-well: #1e1e1c;
+  --color-calc-ink: #f4f3ef;
+  --color-calc-lcd: #86efac;
+  --color-calc-muted: #9e9b93;
+  --color-calc-border: #33322f;
+  --color-orange: #f07b47;
+  --color-orange-dark: #ff9e70;
+  --color-orange-pale: #47281b;
+  --color-green: #4ec474;
+  --color-green-pale: #1b3a27;
+  --color-blue: #58a6ff;
+  --color-blue-pale: #1a304a;
+  --color-purple: #b594ff;
+  --color-purple-pale: #2e2447;
+  --color-yellow: #f5b427;
+  --color-yellow-pale: #3d3014;
+  --color-red: #f2817a;
+  --color-red-pale: #422022;
+}
+
+/* Native mobile / React Native ScrollView ergonomics */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hide browser scrollbars inside ScrollViews & horizontal chip rails */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Accessible focus-visible ring */
+button:focus-visible,
+a:focus-visible,
+input:not(.no-focus-ring):focus-visible {
+  outline: 2px solid #e96e3a;
+  outline-offset: 2px;
+}
+
+@keyframes keyTapPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.94);
+  }
+}
+
+.animate-key-tap {
+  animation: keyTapPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes tapRingPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+}
+
+.animate-tap-ring {
+  animation: tapRingPulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-key-tap,
+  .animate-tap-ring {
+    animation: none;
+  }
+}
+
+/* Custom thin tactile range sliders matching Stitch aesthetic */
+input[type="range"].rug-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-stone);
+  outline: none;
+}
+
+input[type="range"].rug-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-night);
+  border: 2px solid var(--color-card);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+input[type="range"].rug-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-night);
+  border: 2px solid var(--color-card);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+/* Printable Formula Cheat Sheet layout */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :root,
+  .dark {
+    --color-page: #ffffff;
+    --color-surface: #f5f5f3;
+    --color-card: #ffffff;
+    --color-hairline: #e5e5e5;
+    --color-edge: #d5d4d2;
+    --color-ink: #0a0a0a;
+    --color-ink2: #404040;
+    --color-muted: #737373;
+    --color-orange-pale: #ffd6c5;
+    --color-green-pale: #b8e9c8;
+    --color-blue-pale: #c5e0fc;
+    --color-purple-pale: #e4d9fc;
+    --color-yellow-pale: #fde3af;
+    --color-red-pale: #ffccc9;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0a0a0a !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .rug-app-backdrop {
+    display: block !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .rug-app-shell {
+    max-width: none !important;
+    width: 100% !important;
+    height: auto !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  .rug-print-sheet {
+    position: static !important;
+    inset: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    transform: none !important;
+  }
+
+  .rug-print-body {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .rug-print-masthead,
+  .rug-print-section {
+    box-shadow: none !important;
+    border-color: #d5d4d2 !important;
+  }
+
+  .rug-print-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+

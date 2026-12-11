@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screen 08: Modal — PDF Library Switcher — RUG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="9a7919578c9dab48===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'page': '#ffffff',
+        'surface': '#f2f1ee',
+        'cream': '#f2f1ee',
+        'paper': '#f2f1ee',
+        'stone': '#e3e1de',
+        'card': '#ffffff',
+        'hairline': '#ececec',
+        'edge': '#d5d4d2',
+        'line': 'rgba(0, 0, 0, 0.08)',
+        'ink': '#0a0a0a',
+        'ink2': '#404040',
+        'muted': '#737373',
+        'tertiary': '#a3a3a3',
+        'night': '#1a1a1a',
+        'night2': '#2a2a2a',
+        'night-foreground': '#ffffff',
+        'orange': '#e96e3a',
+        'orange-dark': '#d35722',
+        'orange-pale': '#ffd6c5',
+        'green': '#3aa65e',
+        'green-pale': '#b8e9c8',
+        'blue': '#3f96f3',
+        'blue-pale': '#c5e0fc',
+        'purple': '#a27aff',
+        'purple-pale': '#e4d9fc',
+        'yellow': '#ffa800',
+        'yellow-pale': '#fde3af',
+        'red': '#ed6f68',
+        'red-pale': '#ffccc9',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'md': '14px',
+        'base': '18px',
+        'lg': '22px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'wordmark': ['"Unbounded"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'meta': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'display': ['"STIX Two Text"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'wordmark': ['1.125rem', { lineHeight: '1.0', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'page-title': ['1.75rem', { lineHeight: '1.12', letterSpacing: '-0.035em', fontWeight: '700' }],
+        'card-title': ['1.25rem', { lineHeight: '1.18', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'section-title': ['1.0rem', { lineHeight: '1.3', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'body': ['0.875rem', { lineHeight: '1.5', letterSpacing: '-0.02em', fontWeight: '500' }],
+        'meta': ['0.8125rem', { lineHeight: '1.4', letterSpacing: '-0.015em', fontWeight: '500' }],
+        'caption': ['0.75rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'math-display': ['1.125rem', { lineHeight: '1.6', fontWeight: '500' }],
+        'mono': ['0.8125rem', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=STIX+Two+Text:wght@500;600&amp;family=Unbounded:wght@800&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div class="max-w-[430px] mx-auto min-h-screen bg-surface relative overflow-hidden flex flex-col">
+    <!-- Dimmed Workspace Context -->
+    <div class="px-md pt-md flex flex-col gap-md opacity-40 pointer-events-none" aria-hidden="true">
+      <div class="flex items-center justify-between py-sm">
+        <span class="font-wordmark text-wordmark text-ink">RUG</span>
+        <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill bg-green-pale text-ink inline-flex items-center">12 Examples</span>
+      </div>
+      <div class="bg-card border border-hairline rounded-lg p-md h-28"></div>
+    </div>
+
+    <!-- Full-Screen Scrim + Bottom Sheet -->
+    <div class="fixed inset-0 z-30 max-w-[430px] mx-auto bg-ink/35 backdrop-blur-sm flex flex-col justify-end">
+      <section aria-label="PDF Library and Subject Switcher" class="bg-card/95 backdrop-blur-2xl rounded-t-xl border-t border-card p-lg flex flex-col gap-md shadow-sm">
+        <!-- Drag Handle -->
+        <div class="w-10 h-1 bg-edge rounded-pill mx-auto" aria-hidden="true"></div>
+
+        <!-- Header -->
+        <header class="flex items-center justify-between gap-sm">
+          <h1 data-design-text-token="card-title" class="font-title text-card-title text-ink">Study Shelf (3 PDFs)</h1>
+          <button type="button" aria-label="Close sheet" class="w-8 h-8 rounded-pill bg-surface border border-edge flex items-center justify-center shrink-0 text-ink">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </header>
+
+        <!-- Selectable PDF Rows -->
+        <div class="flex flex-col gap-sm">
+          <!-- Row 1: Active -->
+          <div class="bg-surface border border-night rounded-lg p-md flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xs min-w-0">
+              <div class="flex items-center gap-xs">
+                <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-green-pale text-ink">Physics</span>
+                <span class="font-caption text-caption text-ink2 tabular-nums">48 pages</span>
+              </div>
+              <span class="font-meta text-meta font-semibold text-ink truncate">EngPhys_Ch04_Dynamics.pdf</span>
+            </div>
+            <div class="flex items-center gap-xs shrink-0">
+              <span class="w-7 h-7 rounded-pill bg-night text-night-foreground inline-flex items-center justify-center" aria-label="Active PDF">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6L9 17l-5-5"></path>
+                </svg>
+              </span>
+              <button type="button" aria-label="Delete EngPhys_Ch04_Dynamics.pdf" class="w-8 h-8 rounded-pill bg-card border border-edge inline-flex items-center justify-center text-ink2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 2: Calculus -->
+          <div class="bg-card border border-hairline rounded-lg p-md flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xs min-w-0">
+              <div class="flex items-center gap-xs">
+                <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-blue-pale text-ink">Calculus</span>
+                <span class="font-caption text-caption text-ink2 tabular-nums">36 pages</span>
+              </div>
+              <span class="font-meta text-meta font-semibold text-ink truncate">Calc2_Ch03_Integrals.pdf</span>
+            </div>
+            <button type="button" aria-label="Delete Calc2_Ch03_Integrals.pdf" class="w-8 h-8 rounded-pill bg-surface border border-edge inline-flex items-center justify-center text-ink2 shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Row 3: Circuits -->
+          <div class="bg-card border border-hairline rounded-lg p-md flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xs min-w-0">
+              <div class="flex items-center gap-xs">
+                <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink">Circuits</span>
+                <span class="font-caption text-caption text-ink2 tabular-nums">28 pages</span>
+              </div>
+              <span class="font-meta text-meta font-semibold text-ink truncate">EE_Ch02_Thevenin_Nodes.pdf</span>
+            </div>
+            <button type="button" aria-label="Delete EE_Ch02_Thevenin_Nodes.pdf" class="w-8 h-8 rounded-pill bg-surface border border-edge inline-flex items-center justify-center text-ink2 shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Full-Width Import Another PDF CTA -->
+        <button type="button" class="w-full h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>Import Another PDF</span>
+        </button>
+      </section>
+    </div>
+  </div>
+
+
+</body></html>

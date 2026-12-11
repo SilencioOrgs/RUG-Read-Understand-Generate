@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screen 15: App Settings — RUG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="9a7919578c9dab48===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'page': '#ffffff',
+        'surface': '#f2f1ee',
+        'cream': '#f2f1ee',
+        'paper': '#f2f1ee',
+        'stone': '#e3e1de',
+        'card': '#ffffff',
+        'hairline': '#ececec',
+        'edge': '#d5d4d2',
+        'line': 'rgba(0, 0, 0, 0.08)',
+        'ink': '#0a0a0a',
+        'ink2': '#404040',
+        'muted': '#737373',
+        'tertiary': '#a3a3a3',
+        'night': '#1a1a1a',
+        'night2': '#2a2a2a',
+        'night-foreground': '#ffffff',
+        'orange': '#e96e3a',
+        'orange-dark': '#d35722',
+        'orange-pale': '#ffd6c5',
+        'green': '#3aa65e',
+        'green-pale': '#b8e9c8',
+        'blue': '#3f96f3',
+        'blue-pale': '#c5e0fc',
+        'purple': '#a27aff',
+        'purple-pale': '#e4d9fc',
+        'yellow': '#ffa800',
+        'yellow-pale': '#fde3af',
+        'red': '#ed6f68',
+        'red-pale': '#ffccc9',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'md': '14px',
+        'base': '18px',
+        'lg': '22px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'wordmark': ['"Unbounded"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'meta': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'display': ['"STIX Two Text"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'wordmark': ['1.125rem', { lineHeight: '1.0', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'page-title': ['1.75rem', { lineHeight: '1.12', letterSpacing: '-0.035em', fontWeight: '700' }],
+        'card-title': ['1.25rem', { lineHeight: '1.18', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'section-title': ['1.0rem', { lineHeight: '1.3', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'body': ['0.875rem', { lineHeight: '1.5', letterSpacing: '-0.02em', fontWeight: '500' }],
+        'meta': ['0.8125rem', { lineHeight: '1.4', letterSpacing: '-0.015em', fontWeight: '500' }],
+        'caption': ['0.75rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'math-display': ['1.125rem', { lineHeight: '1.6', fontWeight: '500' }],
+        'mono': ['0.8125rem', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=STIX+Two+Text:wght@500;600&amp;family=Unbounded:wght@800&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div class="max-w-[430px] mx-auto min-h-screen bg-surface relative overflow-hidden flex flex-col">
+    <!-- Subtle Blurred Pastel Orbs -->
+    <div class="pointer-events-none absolute top-12 -right-12 w-52 h-52 rounded-pill bg-orange-pale blur-3xl opacity-45" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute bottom-24 -left-12 w-52 h-52 rounded-pill bg-blue-pale blur-3xl opacity-45" aria-hidden="true"></div>
+
+    <!-- Frosted Header -->
+    <header class="sticky top-0 z-20 flex items-center justify-between gap-sm px-md py-md bg-card/80 backdrop-blur-xl border-b border-hairline">
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="Go back" class="w-9 h-9 rounded-pill bg-card border border-edge flex items-center justify-center shrink-0 text-ink">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h1 data-design-text-token="section-title" class="font-title text-section-title text-ink">Settings</h1>
+      </div>
+      <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink">v1.4</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 flex flex-col gap-md px-md pt-md pb-lg">
+      <!-- Default Scientific Calculator Selector Card -->
+      <button type="button" class="w-full text-left bg-card border border-hairline rounded-lg p-md flex items-center justify-between gap-sm hover:bg-surface/40 transition-colors">
+        <div class="flex flex-col">
+          <span data-design-text-token="section-title" class="font-title text-section-title text-ink">Default Scientific Calculator</span>
+          <span data-design-text-token="caption" class="font-caption text-caption text-ink2">Keystroke Coach target model</span>
+        </div>
+        <div class="flex items-center gap-xs shrink-0">
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-surface border border-edge text-ink">Casio fx-991ES PLUS</span>
+          <svg class="w-4 h-4 text-ink2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"></path>
+          </svg>
+        </div>
+      </button>
+
+      <!-- Math & Visual Preferences -->
+      <section class="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md">
+        <h2 data-design-text-token="card-title" class="font-title text-card-title text-ink">Math &amp; Visual Preferences</h2>
+
+        <!-- Human Stacked Fractions -->
+        <div class="flex items-center justify-between gap-sm pb-sm border-b border-hairline">
+          <div class="flex flex-col">
+            <span data-design-text-token="body" class="font-body text-body text-ink">Human Stacked Fractions</span>
+            <span data-design-text-token="caption" class="font-caption text-caption text-ink2">Horizontal fraction bars</span>
+          </div>
+          <div class="w-11 h-6 bg-night rounded-pill p-0.5 flex items-center justify-end shrink-0" role="switch" aria-checked="true" aria-label="Human Stacked Fractions">
+            <span class="w-5 h-5 bg-card rounded-pill"></span>
+          </div>
+        </div>
+
+        <!-- Three.js + GSAP Simulations -->
+        <div class="flex items-center justify-between gap-sm pb-sm border-b border-hairline">
+          <div class="flex flex-col">
+            <span data-design-text-token="body" class="font-body text-body text-ink">Three.js + GSAP Simulations</span>
+            <span data-design-text-token="caption" class="font-caption text-caption text-ink2">Interactive 3D force stages</span>
+          </div>
+          <div class="w-11 h-6 bg-night rounded-pill p-0.5 flex items-center justify-end shrink-0" role="switch" aria-checked="true" aria-label="Three.js and GSAP Simulations">
+            <span class="w-5 h-5 bg-card rounded-pill"></span>
+          </div>
+        </div>
+
+        <!-- DEG / RAD Angle Alert -->
+        <div class="flex items-center justify-between gap-sm pb-sm border-b border-hairline">
+          <div class="flex flex-col">
+            <span data-design-text-token="body" class="font-body text-body text-ink">DEG / RAD Angle Alert</span>
+            <span data-design-text-token="caption" class="font-caption text-caption text-ink2">Remind before trig entry</span>
+          </div>
+          <div class="w-11 h-6 bg-night rounded-pill p-0.5 flex items-center justify-end shrink-0" role="switch" aria-checked="true" aria-label="DEG / RAD Angle Alert">
+            <span class="w-5 h-5 bg-card rounded-pill"></span>
+          </div>
+        </div>
+
+        <!-- Auto-Detect PDF Diagrams -->
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex flex-col">
+            <span data-design-text-token="body" class="font-body text-body text-ink">Auto-Detect PDF Diagrams</span>
+            <span data-design-text-token="caption" class="font-caption text-caption text-ink2">Link figures to worked examples</span>
+          </div>
+          <div class="w-11 h-6 bg-night rounded-pill p-0.5 flex items-center justify-end shrink-0" role="switch" aria-checked="true" aria-label="Auto-Detect PDF Diagrams">
+            <span class="w-5 h-5 bg-card rounded-pill"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Library Management -->
+      <section class="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md">
+        <h2 data-design-text-token="card-title" class="font-title text-card-title text-ink">Library Management</h2>
+
+        <div class="flex items-center justify-between gap-sm pb-sm border-b border-hairline">
+          <div class="flex flex-col">
+            <span data-design-text-token="body" class="font-body text-body text-ink">Manage Imported PDFs (3)</span>
+            <span data-design-text-token="caption" class="font-caption text-caption text-ink2">142 worked examples indexed</span>
+          </div>
+          <button type="button" class="h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-card text-ink border border-edge">Manage</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex flex-col">
+            <span data-design-text-token="body" class="font-body text-body text-ink">Temporary Study Cache</span>
+            <span data-design-text-token="caption" class="font-caption text-caption text-ink2">24 MB simulation snapshots</span>
+          </div>
+          <button type="button" class="h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-red-pale text-ink">Clear Cache</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

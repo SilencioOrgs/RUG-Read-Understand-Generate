@@ -1,0 +1,6 @@
+{
+  "name": "RUG — Engineering STEM Tutor",
+  "description": "Learn Physics, Calculus, and Circuits straight from your PDFs with stacked math, interactive 3D simulations, scientific calculator keystroke coaching, and adaptive quizzes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

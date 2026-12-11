@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screen 16: Modals &amp; UI Component Kit — RUG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="9a7919578c9dab48===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'page': '#ffffff',
+        'surface': '#f2f1ee',
+        'cream': '#f2f1ee',
+        'paper': '#f2f1ee',
+        'stone': '#e3e1de',
+        'card': '#ffffff',
+        'hairline': '#ececec',
+        'edge': '#d5d4d2',
+        'line': 'rgba(0, 0, 0, 0.08)',
+        'ink': '#0a0a0a',
+        'ink2': '#404040',
+        'muted': '#737373',
+        'tertiary': '#a3a3a3',
+        'night': '#1a1a1a',
+        'night2': '#2a2a2a',
+        'night-foreground': '#ffffff',
+        'orange': '#e96e3a',
+        'orange-dark': '#d35722',
+        'orange-pale': '#ffd6c5',
+        'green': '#3aa65e',
+        'green-pale': '#b8e9c8',
+        'blue': '#3f96f3',
+        'blue-pale': '#c5e0fc',
+        'purple': '#a27aff',
+        'purple-pale': '#e4d9fc',
+        'yellow': '#ffa800',
+        'yellow-pale': '#fde3af',
+        'red': '#ed6f68',
+        'red-pale': '#ffccc9',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'md': '14px',
+        'base': '18px',
+        'lg': '22px',
+        'xl': '24px',
+        'pill': '999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'wordmark': ['"Unbounded"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'meta': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'display': ['"STIX Two Text"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'wordmark': ['1.125rem', { lineHeight: '1.0', letterSpacing: '-0.02em', fontWeight: '800' }],
+        'page-title': ['1.75rem', { lineHeight: '1.12', letterSpacing: '-0.035em', fontWeight: '700' }],
+        'card-title': ['1.25rem', { lineHeight: '1.18', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'section-title': ['1.0rem', { lineHeight: '1.3', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'body': ['0.875rem', { lineHeight: '1.5', letterSpacing: '-0.02em', fontWeight: '500' }],
+        'meta': ['0.8125rem', { lineHeight: '1.4', letterSpacing: '-0.015em', fontWeight: '500' }],
+        'caption': ['0.75rem', { lineHeight: '1.4', fontWeight: '500' }],
+        'math-display': ['1.125rem', { lineHeight: '1.6', fontWeight: '500' }],
+        'mono': ['0.8125rem', { lineHeight: '1.4', fontWeight: '500' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=STIX+Two+Text:wght@500;600&amp;family=Unbounded:wght@800&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div class="max-w-[430px] mx-auto min-h-screen bg-surface relative overflow-hidden flex flex-col px-md py-lg gap-lg">
+    <!-- Subtle Blurred Pastel Orbs -->
+    <div class="pointer-events-none absolute top-12 -right-12 w-52 h-52 rounded-pill bg-orange-pale blur-3xl opacity-45" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute top-96 -left-12 w-52 h-52 rounded-pill bg-blue-pale blur-3xl opacity-45" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="relative z-10 flex items-center justify-between">
+      <div class="flex flex-col">
+        <span data-design-text-token="wordmark" class="font-wordmark text-wordmark text-ink">RUG</span>
+        <h1 data-design-text-token="card-title" class="font-title text-card-title text-ink">Modals &amp; UI Component Kit</h1>
+      </div>
+      <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink">UI Kit</span>
+    </header>
+
+    <!-- Frosted Glass Modals & Sheets -->
+    <section class="relative z-10 flex flex-col gap-md">
+      <h2 data-design-text-token="section-title" class="font-title text-section-title text-ink">Frosted Glass Modals &amp; Sheets</h2>
+
+      <!-- 1. PDF Diagram Crop-to-Ask Sheet -->
+      <article class="bg-card/85 backdrop-blur-2xl rounded-xl border border-card ring-1 ring-line p-md shadow-sm flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h3 data-design-text-token="meta" class="font-meta text-meta text-ink font-semibold">PDF Diagram Crop-to-Ask Sheet</h3>
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-orange-pale text-ink">Page 19</span>
+        </div>
+        <div class="bg-surface rounded-base p-sm border border-hairline">
+          <svg viewBox="0 0 320 104" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PDF page preview with dashed orange crop box around free-body diagram">
+            <rect x="8" y="6" width="304" height="92" rx="8" fill="#ffffff" stroke="#ececec" stroke-width="1.5"></rect>
+            <path d="M22 24h90M22 36h110M22 48h80" stroke="#a3a3a3" stroke-width="1.5" stroke-linecap="round"></path>
+            <rect x="150" y="14" width="144" height="74" rx="8" fill="#ffd6c5" fill-opacity="0.25" stroke="#e96e3a" stroke-width="1.5" stroke-dasharray="5 4"></rect>
+            <path d="M174 78L268 78L268 32Z" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.5" stroke-linejoin="round"></path>
+            <rect x="212" y="40" width="20" height="14" rx="2" transform="rotate(-26 212 40)" fill="#c5e0fc" stroke="#3f96f3" stroke-width="1.5"></rect>
+          </svg>
+        </div>
+        <button type="button" class="w-full h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground">
+          <span>Send Diagram to Chat</span>
+        </button>
+      </article>
+
+      <!-- 2. Simulation "What-If" Sliders Sheet -->
+      <article class="bg-card/85 backdrop-blur-2xl rounded-xl border border-card ring-1 ring-line p-md shadow-sm flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h3 data-design-text-token="meta" class="font-meta text-meta text-ink font-semibold">Simulation &#34;What-If&#34; Sliders Sheet</h3>
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink">3D Sim</span>
+        </div>
+        <div class="grid grid-cols-3 gap-xs">
+          <div class="bg-surface rounded-md p-sm border border-hairline flex flex-col gap-xs">
+            <span class="font-caption text-caption text-ink2">Mass (m)</span>
+            <span class="font-mono text-meta text-ink tabular-nums">5.0 kg</span>
+            <div class="h-1.5 bg-stone rounded-pill"><div class="w-1/2 h-full bg-blue rounded-pill"></div></div>
+          </div>
+          <div class="bg-surface rounded-md p-sm border border-hairline flex flex-col gap-xs">
+            <span class="font-caption text-caption text-ink2">Angle (θ)</span>
+            <span class="font-mono text-meta text-ink tabular-nums">30°</span>
+            <div class="h-1.5 bg-stone rounded-pill"><div class="w-1/3 h-full bg-orange rounded-pill"></div></div>
+          </div>
+          <div class="bg-surface rounded-md p-sm border border-hairline flex flex-col gap-xs">
+            <span class="font-caption text-caption text-ink2">Friction (μ_k)</span>
+            <span class="font-mono text-meta text-ink tabular-nums">0.15</span>
+            <div class="h-1.5 bg-stone rounded-pill"><div class="w-1/4 h-full bg-green rounded-pill"></div></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Test Me Score Summary Modal -->
+      <article class="bg-card/85 backdrop-blur-2xl rounded-xl border border-card ring-1 ring-line p-md shadow-sm flex items-center justify-between gap-sm">
+        <div class="flex flex-col gap-xs">
+          <h3 data-design-text-token="meta" class="font-meta text-meta text-ink font-semibold">Test Me Score Summary</h3>
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-green-pale text-ink tabular-nums w-fit">4 / 5 Correct</span>
+        </div>
+        <button type="button" class="h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground">
+          <span>Review Missed Step</span>
+        </button>
+      </article>
+    </section>
+
+    <!-- Standardized Component Kit -->
+    <section class="relative z-10 bg-card border border-hairline rounded-lg p-md flex flex-col gap-md">
+      <h2 data-design-text-token="section-title" class="font-title text-section-title text-ink">Standardized Component Kit</h2>
+
+      <!-- 40px Buttons -->
+      <div class="flex flex-col gap-xs">
+        <span class="font-caption text-caption text-ink2">Primary &amp; Secondary (40px)</span>
+        <div class="flex flex-wrap items-center gap-xs">
+          <button type="button" class="h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground">Continue to Chat</button>
+          <button type="button" class="h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-card text-ink border border-edge">Load Sample</button>
+        </div>
+      </div>
+
+      <!-- 34px Compact Buttons -->
+      <div class="flex flex-col gap-xs pt-sm border-t border-hairline">
+        <span class="font-caption text-caption text-ink2">Compact Card Actions (34px)</span>
+        <div class="flex flex-wrap items-center gap-xs">
+          <button type="button" class="h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground">Import PDF</button>
+          <button type="button" class="h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-orange-pale text-ink">Test Me</button>
+          <button type="button" class="h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-card text-ink border border-edge">Review</button>
+        </div>
+      </div>
+
+      <!-- Single-Line Dot-Free Badges -->
+      <div class="flex flex-col gap-xs pt-sm border-t border-hairline">
+        <span class="font-caption text-caption text-ink2">Single-Line Dot-Free Badges</span>
+        <div class="flex flex-wrap items-center gap-xs">
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-green-pale text-ink">Physics</span>
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-blue-pale text-ink">Calculus</span>
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink">3D Sim</span>
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-yellow-pale text-ink">DEG Mode</span>
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-red-pale text-ink">Exam Trap</span>
+          <span class="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink">Emulator v2</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

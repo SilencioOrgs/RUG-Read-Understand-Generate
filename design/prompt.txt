@@ -1,0 +1,2 @@
+make this real
+ You can hotlink images from the html
