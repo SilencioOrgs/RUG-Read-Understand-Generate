@@ -7,7 +7,6 @@ interface OverviewScreenProps {
   onSelectStudyMode: (mode: StudyMode) => void;
   onOpenSciCalcGuide: () => void;
   onContinueWithPdf: () => void;
-  onExploreSample: () => void;
 }
 
 export const OverviewScreen: React.FC<OverviewScreenProps> = ({
@@ -15,7 +14,6 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
   onSelectStudyMode,
   onOpenSciCalcGuide,
   onContinueWithPdf,
-  onExploreSample,
 }) => {
   return (
     <div className="h-full w-full bg-surface relative overflow-hidden flex flex-col">
@@ -215,14 +213,6 @@ export const OverviewScreen: React.FC<OverviewScreenProps> = ({
           className="w-full h-11 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
         >
           <span>Continue with PDF</span>
-        </motion.button>
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          type="button"
-          onClick={onExploreSample}
-          className="font-meta text-meta text-ink2 underline underline-offset-4 py-xs hover:text-ink transition-colors cursor-pointer"
-        >
-          New here? Explore a sample handout
         </motion.button>
       </footer>
     </div>

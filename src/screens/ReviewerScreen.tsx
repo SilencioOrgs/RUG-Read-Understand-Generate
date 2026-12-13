@@ -193,10 +193,14 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
                   className="bg-surface rounded-base p-md border border-dashed border-edge text-center flex flex-col items-center gap-xs"
                 >
                   <span className="font-meta text-meta font-semibold text-ink">
-                    No bookmarked equations in this chapter
+                    {filter === 'Bookmarked'
+                      ? 'No bookmarked equations in this chapter'
+                      : 'No formulas extracted yet'}
                   </span>
                   <span className="font-caption text-caption text-ink2">
-                    Switch to Equations and tap the bookmark button to save formulas for quick Study Hub access.
+                    {filter === 'Bookmarked'
+                      ? 'Switch to Equations and tap the bookmark button to save formulas for quick Study Hub access.'
+                      : 'Extracted governing equations will appear here once the backend parser processes this PDF.'}
                   </span>
                 </motion.div>
               ) : (
@@ -334,7 +338,7 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
 
         {/* Common Exam Traps Card */}
         <AnimatePresence mode="popLayout">
-          {showTraps && (
+          {showTraps && (pdf.examTraps.length > 0 || filter === 'Exam Traps') && (
             <motion.div
               key={`traps-section-${filter}`}
               layout
@@ -344,26 +348,37 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
               transition={{ ...SPRING_SECTION, layout: SPRING_LAYOUT }}
               className="flex flex-col gap-sm"
             >
-              {pdf.examTraps.map((trap, i) => (
-                <motion.article
-                  key={i}
-                  layout
-                  initial={{ opacity: 0, y: 14, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={getCardSlideInTransition(i)}
-                  whileHover={CARD_HOVER_LIFT}
-                  whileTap={CARD_TAP_PRESS}
-                  className="bg-red-pale/45 border border-red/40 rug-card-trap-interactive rounded-lg p-md flex flex-col gap-sm"
-                >
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-title text-section-title text-ink">Common Exam Traps</h2>
-                    <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-red-pale text-ink">
-                      Exam Trap
-                    </span>
-                  </div>
-                  <p className="font-body text-body text-ink">{trap}</p>
-                </motion.article>
-              ))}
+              {pdf.examTraps.length === 0 ? (
+                <article className="rug-glass-card border border-dashed border-edge rounded-lg p-md text-center flex flex-col items-center gap-xs">
+                  <span className="font-meta text-meta font-semibold text-ink">
+                    No exam traps extracted yet
+                  </span>
+                  <span className="font-caption text-caption text-ink2">
+                    Common exam pitfalls will appear here once backend extraction processes this PDF.
+                  </span>
+                </article>
+              ) : (
+                pdf.examTraps.map((trap, i) => (
+                  <motion.article
+                    key={i}
+                    layout
+                    initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={getCardSlideInTransition(i)}
+                    whileHover={CARD_HOVER_LIFT}
+                    whileTap={CARD_TAP_PRESS}
+                    className="bg-red-pale/45 border border-red/40 rug-card-trap-interactive rounded-lg p-md flex flex-col gap-sm"
+                  >
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-title text-section-title text-ink">Common Exam Traps</h2>
+                      <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-red-pale text-ink">
+                        Exam Trap
+                      </span>
+                    </div>
+                    <p className="font-body text-body text-ink">{trap}</p>
+                  </motion.article>
+                ))
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -385,10 +400,12 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
               <div className="flex items-center justify-between">
                 <h2 className="font-title text-section-title text-ink">Dimensional Units Check</h2>
                 <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-green-pale text-ink">
-                  SI Verified
+                  {pdf.unitsCheck ? 'SI Verified' : 'Pending'}
                 </span>
               </div>
-              <p className="font-body text-body text-ink2">{pdf.unitsCheck}</p>
+              <p className="font-body text-body text-ink2">
+                {pdf.unitsCheck || 'Dimensional unit verification notes will appear once equations are extracted from this PDF.'}
+              </p>
             </motion.article>
           )}
         </AnimatePresence>

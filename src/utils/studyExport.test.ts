@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_PDF_LIBRARY } from '../data/libraryData';
+import { INITIAL_PDF_LIBRARY } from './testFixtures';
 import { createInitialBookmarks } from './bookmarks';
 import {
   buildStudyExportFileName,

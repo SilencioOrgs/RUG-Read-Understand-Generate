@@ -69,8 +69,9 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
           ? 'bg-orange-pale'
           : 'bg-green-pale';
 
-  const exampleCountLabel =
-    activePdf.id === 'engphys-ch04' ? '12 Examples' : `${activePdf.examples.length} Examples`;
+  const exampleCountLabel = `${activePdf.examples.length} ${
+    activePdf.examples.length === 1 ? 'Example' : 'Examples'
+  }`;
 
   return (
     <div className="h-full w-full bg-surface relative overflow-hidden flex flex-col">
@@ -258,7 +259,22 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
 
         {/* Example Cards */}
         <div className="flex flex-col gap-md">
-          {activePdf.examples.map((ex, idx) => {
+          {activePdf.examples.length === 0 ? (
+            <motion.article
+              initial={{ opacity: 0, y: 10, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={SPRING_SECTION}
+              className="rug-glass-card border border-dashed border-edge rounded-lg p-md flex flex-col items-center text-center gap-xs"
+            >
+              <span className="font-meta text-meta font-semibold text-ink">
+                No worked examples extracted yet
+              </span>
+              <p className="font-caption text-caption text-ink2 text-pretty">
+                Connect the backend extraction pipeline to parse step-by-step problems, diagrams, and interactive simulations from {activePdf.fileName}.
+              </p>
+            </motion.article>
+          ) : (
+            activePdf.examples.map((ex, idx) => {
             const isExpanded =
               ex.id === selectedExampleId ||
               (idx === 0 && !activePdf.examples.some((e) => e.id === selectedExampleId));
@@ -381,7 +397,8 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                 </div>
               </motion.article>
             );
-          })}
+          })
+          )}
         </div>
       </main>
 

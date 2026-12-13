@@ -5,21 +5,15 @@ import { PdfDocumentItem } from '../types';
 const SHEET_SPRING = { type: 'spring' as const, stiffness: 380, damping: 34 };
 const MODAL_SPRING = { type: 'spring' as const, stiffness: 420, damping: 32 };
 
-/* Mock Import Source Picker Sheet (Frontend-Only Workflow) */
+/* Local PDF Import Source Sheet */
 interface ImportSourceSheetProps {
   isOpen: boolean;
-  catalog: PdfDocumentItem[];
-  importedIds: string[];
-  onPickMockPdf: (pdf: PdfDocumentItem) => void;
   onPickLocalFile: () => void;
   onClose: () => void;
 }
 
 export const ImportSourceSheet: React.FC<ImportSourceSheetProps> = ({
   isOpen,
-  catalog,
-  importedIds,
-  onPickMockPdf,
   onPickLocalFile,
   onClose,
 }) => {
@@ -51,7 +45,7 @@ export const ImportSourceSheet: React.FC<ImportSourceSheetProps> = ({
               <div className="flex flex-col">
                 <h1 className="font-title text-card-title text-ink">Import Lecture PDF</h1>
                 <span className="font-caption text-caption text-ink2">
-                  Pick a sample handout or load a local PDF file
+                  Choose a local PDF file to add to your study shelf
                 </span>
               </div>
               <motion.button
@@ -76,59 +70,36 @@ export const ImportSourceSheet: React.FC<ImportSourceSheetProps> = ({
               </motion.button>
             </header>
 
-            <div className="flex flex-col gap-sm max-h-[340px] overflow-y-auto no-scrollbar">
-              {catalog.map((pdf) => {
-                const alreadyInShelf = importedIds.includes(pdf.id);
-                const badgeBg =
-                  pdf.subjectColor === 'blue'
-                    ? 'bg-blue-pale'
-                    : pdf.subjectColor === 'purple'
-                      ? 'bg-purple-pale'
-                      : pdf.subjectColor === 'orange'
-                        ? 'bg-orange-pale'
-                        : 'bg-green-pale';
-
-                return (
-                  <motion.button
-                    key={pdf.id}
-                    type="button"
-                    whileTap={{ scale: 0.985 }}
-                    onClick={() => onPickMockPdf(pdf)}
-                    className="w-full text-left bg-surface border border-hairline hover:border-edge rounded-lg p-md flex items-center justify-between gap-sm transition-colors cursor-pointer"
-                  >
-                    <div className="flex flex-col gap-xs min-w-0">
-                      <div className="flex items-center gap-xs">
-                        <span
-                          className={`h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 ${badgeBg} text-ink`}
-                        >
-                          {pdf.subject}
-                        </span>
-                        <span className="font-caption text-caption text-ink2 tabular-nums">
-                          {pdf.pageCount} pages
-                        </span>
-                        {alreadyInShelf && (
-                          <span className="h-5 px-2 text-[10px] font-semibold rounded-pill inline-flex items-center bg-card border border-hairline text-ink2">
-                            In Shelf
-                          </span>
-                        )}
-                      </div>
-                      <span className="font-meta text-meta font-semibold text-ink truncate">
-                        {pdf.fileName}
-                      </span>
-                    </div>
-                    <span className="h-8 px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center shrink-0 bg-night text-night-foreground">
-                      Parse
-                    </span>
-                  </motion.button>
-                );
-              })}
+            <div className="bg-surface rounded-lg border border-dashed border-edge p-md flex flex-col items-center text-center gap-xs">
+              <div className="w-11 h-11 rounded-base bg-card border border-hairline flex items-center justify-center text-ink">
+                <svg
+                  className="w-5 h-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <span className="font-meta text-meta font-semibold text-ink">
+                Upload PDF Document
+              </span>
+              <p className="font-caption text-caption text-ink2 text-pretty">
+                PDFs added now are stored on your shelf. Automated equation, diagram, and quiz extraction will run once the backend service is connected.
+              </p>
             </div>
 
             <motion.button
               whileTap={{ scale: 0.98 }}
               type="button"
               onClick={onPickLocalFile}
-              className="w-full h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-card text-ink border border-edge hover:bg-surface transition-colors cursor-pointer"
+              className="w-full h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
             >
               <svg
                 className="w-4 h-4"
@@ -382,91 +353,102 @@ export const LibrarySwitcherModal: React.FC<LibrarySwitcherModalProps> = ({
             </header>
 
             <div className="flex flex-col gap-sm max-h-[340px] overflow-y-auto no-scrollbar">
-              {pdfs.map((pdf) => {
-                const isActive = pdf.id === activePdfId;
-                const badgeBg =
-                  pdf.subjectColor === 'blue'
-                    ? 'bg-blue-pale'
-                    : pdf.subjectColor === 'purple'
-                      ? 'bg-purple-pale'
-                      : pdf.subjectColor === 'orange'
-                        ? 'bg-orange-pale'
-                        : 'bg-green-pale';
+              {pdfs.length === 0 ? (
+                <div className="bg-surface border border-dashed border-edge rounded-lg p-md text-center flex flex-col items-center gap-xs">
+                  <span className="font-meta text-meta font-semibold text-ink">
+                    No PDFs on your study shelf yet
+                  </span>
+                  <span className="font-caption text-caption text-ink2">
+                    Import a local PDF to add it to your workspace.
+                  </span>
+                </div>
+              ) : (
+                pdfs.map((pdf) => {
+                  const isActive = pdf.id === activePdfId;
+                  const badgeBg =
+                    pdf.subjectColor === 'blue'
+                      ? 'bg-blue-pale'
+                      : pdf.subjectColor === 'purple'
+                        ? 'bg-purple-pale'
+                        : pdf.subjectColor === 'orange'
+                          ? 'bg-orange-pale'
+                          : 'bg-green-pale';
 
-                return (
-                  <motion.div
-                    key={pdf.id}
-                    layout
-                    whileTap={{ scale: 0.985 }}
-                    onClick={() => onSelectPdf(pdf.id)}
-                    className={`rounded-lg p-md flex items-center justify-between gap-sm cursor-pointer transition-colors ${
-                      isActive
-                        ? 'bg-surface border border-night'
-                        : 'bg-card border border-hairline hover:border-edge'
-                    }`}
-                  >
-                    <div className="flex flex-col gap-xs min-w-0">
-                      <div className="flex items-center gap-xs">
-                        <span
-                          className={`h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 ${badgeBg} text-ink`}
-                        >
-                          {pdf.subject}
-                        </span>
-                        <span className="font-caption text-caption text-ink2 tabular-nums">
-                          {pdf.pageCount} pages
+                  return (
+                    <motion.div
+                      key={pdf.id}
+                      layout
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => onSelectPdf(pdf.id)}
+                      className={`rounded-lg p-md flex items-center justify-between gap-sm cursor-pointer transition-colors ${
+                        isActive
+                          ? 'bg-surface border border-night'
+                          : 'bg-card border border-hairline hover:border-edge'
+                      }`}
+                    >
+                      <div className="flex flex-col gap-xs min-w-0">
+                        <div className="flex items-center gap-xs">
+                          <span
+                            className={`h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 ${badgeBg} text-ink`}
+                          >
+                            {pdf.subject}
+                          </span>
+                          <span className="font-caption text-caption text-ink2 tabular-nums">
+                            {pdf.pageCount} pages
+                          </span>
+                        </div>
+                        <span className="font-meta text-meta font-semibold text-ink truncate">
+                          {pdf.fileName}
                         </span>
                       </div>
-                      <span className="font-meta text-meta font-semibold text-ink truncate">
-                        {pdf.fileName}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-xs shrink-0">
-                      {isActive && (
-                        <span
-                          className="w-7 h-7 rounded-pill bg-night text-night-foreground inline-flex items-center justify-center"
-                          aria-label="Active PDF"
+                      <div className="flex items-center gap-xs shrink-0">
+                        {isActive && (
+                          <span
+                            className="w-7 h-7 rounded-pill bg-night text-night-foreground inline-flex items-center justify-center"
+                            aria-label="Active PDF"
+                          >
+                            <svg
+                              className="w-4 h-4"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                          </span>
+                        )}
+                        <motion.button
+                          whileTap={{ scale: 0.9 }}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeletePdf(pdf.id);
+                          }}
+                          aria-label={`Delete ${pdf.fileName}`}
+                          className="w-8 h-8 rounded-pill bg-card border border-edge inline-flex items-center justify-center text-ink2 hover:bg-red-pale hover:text-ink transition-colors cursor-pointer"
                         >
                           <svg
                             className="w-4 h-4"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
-                            strokeWidth="2"
+                            strokeWidth="1.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             aria-hidden="true"
                           >
-                            <path d="M20 6L9 17l-5-5" />
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                           </svg>
-                        </span>
-                      )}
-                      <motion.button
-                        whileTap={{ scale: 0.9 }}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeletePdf(pdf.id);
-                        }}
-                        aria-label={`Delete ${pdf.fileName}`}
-                        className="w-8 h-8 rounded-pill bg-card border border-edge inline-flex items-center justify-center text-ink2 hover:bg-red-pale hover:text-ink transition-colors cursor-pointer"
-                      >
-                        <svg
-                          className="w-4 h-4"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                );
-              })}
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  );
+                })
+              )}
             </div>
 
             <motion.button
@@ -487,7 +469,7 @@ export const LibrarySwitcherModal: React.FC<LibrarySwitcherModalProps> = ({
               >
                 <path d="M12 5v14M5 12h14" />
               </svg>
-              <span>Import Another PDF</span>
+              <span>{pdfs.length === 0 ? 'Import PDF' : 'Import Another PDF'}</span>
             </motion.button>
           </motion.section>
         </motion.div>

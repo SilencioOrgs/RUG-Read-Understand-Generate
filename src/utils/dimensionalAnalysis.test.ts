@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INITIAL_PDF_LIBRARY, THERMODYNAMICS_MOCK_PDF } from '../data/libraryData';
+import { INITIAL_PDF_LIBRARY, THERMODYNAMICS_MOCK_PDF } from './testFixtures';
 import { buildBookmarkFromFormula, createInitialBookmarks } from './bookmarks';
 import {
   DIM_LENGTH,

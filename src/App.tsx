@@ -1,10 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import {
-  INITIAL_PDF_LIBRARY,
-  MOCK_IMPORT_CATALOG,
-  createMockPdfFromLocalFile,
-} from './data/libraryData';
+import { createEmptyPdfFromLocalFile } from './data/libraryData';
 import {
   AppSettings,
   BookmarkedEquation,
@@ -15,8 +11,7 @@ import {
   SourceCitationRequest,
   StudyMode,
 } from './types';
-import { generateMockTutorReply } from './utils/stemMath';
-import { createInitialBookmarks, toggleEquationBookmark } from './utils/bookmarks';
+import { toggleEquationBookmark } from './utils/bookmarks';
 import { applyThemeToElement, resolveDarkModeFlag } from './utils/theme';
 import { SPRING_SCREEN } from './utils/motionPresets';
 import { SplashScreen } from './screens/SplashScreen';
@@ -48,6 +43,15 @@ import { StudyExportModal } from './components/StudyExportModal';
 
 type NavDirection = 'push' | 'pop' | 'tab' | 'fade';
 
+const STORAGE_KEYS = {
+  pdfs: 'rug_pdfs_v3',
+  settings: 'rug_settings_v2',
+  legacySettings: 'rug_settings_v1',
+  studyMode: 'rug_study_mode_v1',
+  bookmarks: 'rug_bookmarks_v2',
+  chat: 'rug_tutor_chat_v2',
+} as const;
+
 const DEFAULT_SETTINGS: AppSettings = {
   darkMode: false,
   calculatorModel: 'Casio fx-991ES PLUS',
@@ -55,12 +59,12 @@ const DEFAULT_SETTINGS: AppSettings = {
   threeJsSimulations: true,
   degRadAngleAlert: true,
   autoDetectDiagrams: true,
-  cacheSizeMb: 24,
+  cacheSizeMb: 0,
 };
 
 function loadStoredPdfs(): PdfDocumentItem[] {
   try {
-    const raw = localStorage.getItem('rug_pdfs_v2');
+    const raw = localStorage.getItem(STORAGE_KEYS.pdfs);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
@@ -68,18 +72,26 @@ function loadStoredPdfs(): PdfDocumentItem[] {
   } catch {
     // ignore storage errors
   }
-  return INITIAL_PDF_LIBRARY;
+  return [];
 }
 
 function loadStoredSettings(): AppSettings {
   try {
-    const raw = localStorage.getItem('rug_settings_v1');
+    const raw = localStorage.getItem(STORAGE_KEYS.settings);
     if (raw) {
       const parsed = JSON.parse(raw);
       return {
         ...DEFAULT_SETTINGS,
         ...parsed,
         darkMode: resolveDarkModeFlag(parsed?.darkMode, DEFAULT_SETTINGS.darkMode),
+      };
+    }
+    const legacyRaw = localStorage.getItem(STORAGE_KEYS.legacySettings);
+    if (legacyRaw) {
+      const parsedLegacy = JSON.parse(legacyRaw);
+      return {
+        ...DEFAULT_SETTINGS,
+        darkMode: resolveDarkModeFlag(parsedLegacy?.darkMode, DEFAULT_SETTINGS.darkMode),
       };
     }
   } catch {
@@ -90,7 +102,7 @@ function loadStoredSettings(): AppSettings {
 
 function loadStoredMode(): StudyMode {
   try {
-    const raw = localStorage.getItem('rug_study_mode_v1');
+    const raw = localStorage.getItem(STORAGE_KEYS.studyMode);
     if (raw === 'words' || raw === 'math') return raw;
   } catch {
     // ignore
@@ -100,26 +112,20 @@ function loadStoredMode(): StudyMode {
 
 function loadStoredBookmarks(): BookmarkedEquation[] {
   try {
-    const raw = localStorage.getItem('rug_bookmarks_v1');
+    const raw = localStorage.getItem(STORAGE_KEYS.bookmarks);
     if (raw !== null) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return parsed.map((item: BookmarkedEquation) => {
-          if (item.topic) return item;
-          const matchedPdf = INITIAL_PDF_LIBRARY.find((p) => p.id === item.pdfId);
-          return matchedPdf ? { ...item, topic: matchedPdf.topicTitle } : item;
-        });
-      }
+      if (Array.isArray(parsed)) return parsed;
     }
   } catch {
     // ignore
   }
-  return createInitialBookmarks(INITIAL_PDF_LIBRARY);
+  return [];
 }
 
 function loadStoredChatHistory(): Record<string, ChatMessage[]> {
   try {
-    const raw = localStorage.getItem('rug_tutor_chat_v1');
+    const raw = localStorage.getItem(STORAGE_KEYS.chat);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -155,6 +161,16 @@ function getInitialScreen(): ScreenId {
   return 'splash';
 }
 
+const PDF_REQUIRED_SCREENS: ReadonlySet<ScreenId> = new Set([
+  'extraction-complete',
+  'hub',
+  'pdf-reader',
+  'tutor-chat',
+  'scicalc-coach',
+  'reviewer',
+  'test-me',
+]);
+
 export default function App() {
   const [screen, setScreen] = useState<ScreenId>(getInitialScreen);
   const [previousScreen, setPreviousScreen] = useState<ScreenId>('overview');
@@ -164,8 +180,8 @@ export default function App() {
   const [settings, setSettings] = useState<AppSettings>(loadStoredSettings);
   const [pdfs, setPdfs] = useState<PdfDocumentItem[]>(loadStoredPdfs);
   const [bookmarks, setBookmarks] = useState<BookmarkedEquation[]>(loadStoredBookmarks);
-  const [activePdfId, setActivePdfId] = useState<string>(() => loadStoredPdfs()[0]?.id ?? 'engphys-ch04');
-  const [selectedExampleId, setSelectedExampleId] = useState<string>('ex-4-2');
+  const [activePdfId, setActivePdfId] = useState<string>(() => loadStoredPdfs()[0]?.id ?? '');
+  const [selectedExampleId, setSelectedExampleId] = useState<string>('');
 
   // Modals & Toasts
   const [importSourceOpen, setImportSourceOpen] = useState(false);
@@ -189,16 +205,15 @@ export default function App() {
     highlightText?: string;
   } | null>(null);
 
-  // Import Parsing Modal State (Screen 05)
+  // Import Parsing Modal State (ready for backend extraction stream)
   const [importOpen, setImportOpen] = useState(false);
-  const [importFileName, setImportFileName] = useState('Thermodynamics_Lec02.pdf');
-  const [importPageCount, setImportPageCount] = useState(32);
-  const [importSubject, setImportSubject] = useState('Physics');
+  const [importFileName, setImportFileName] = useState('');
+  const [importPageCount, setImportPageCount] = useState(0);
+  const [importSubject, setImportSubject] = useState('Engineering');
   const [importProgress, setImportProgress] = useState(0);
-  const [importStatus, setImportStatus] = useState('Indexing Worked Examples...');
+  const [importStatus, setImportStatus] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   const pendingExtractedPdfRef = useRef<PdfDocumentItem | null>(null);
-  const parseTimersRef = useRef<number[]>([]);
 
   // Tutor Chat State (per example)
   const [attachedDiagramLabel, setAttachedDiagramLabel] = useState<string | null>(null);
@@ -221,7 +236,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('rug_pdfs_v2', JSON.stringify(pdfs));
+      localStorage.setItem(STORAGE_KEYS.pdfs, JSON.stringify(pdfs));
     } catch {
       // ignore quota
     }
@@ -229,7 +244,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('rug_settings_v1', JSON.stringify(settings));
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
     } catch {
       // ignore
     }
@@ -241,7 +256,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('rug_study_mode_v1', studyMode);
+      localStorage.setItem(STORAGE_KEYS.studyMode, studyMode);
     } catch {
       // ignore
     }
@@ -249,7 +264,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('rug_bookmarks_v1', JSON.stringify(bookmarks));
+      localStorage.setItem(STORAGE_KEYS.bookmarks, JSON.stringify(bookmarks));
     } catch {
       // ignore
     }
@@ -257,17 +272,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('rug_tutor_chat_v1', JSON.stringify(chatHistoryByExample));
+      localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(chatHistoryByExample));
     } catch {
       // ignore
     }
   }, [chatHistoryByExample]);
-
-  useEffect(() => {
-    return () => {
-      parseTimersRef.current.forEach((t) => window.clearTimeout(t));
-    };
-  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -327,51 +336,12 @@ export default function App() {
     [screen],
   );
 
-  const clearParseTimers = () => {
-    parseTimersRef.current.forEach((t) => window.clearTimeout(t));
-    parseTimersRef.current = [];
-  };
-
-  const startMockParsingWorkflow = useCallback((candidate: PdfDocumentItem) => {
-    clearParseTimers();
-    setImportSourceOpen(false);
-    setImportFileName(candidate.fileName);
-    setImportPageCount(candidate.pageCount);
-    setImportSubject(candidate.subject);
-    setImportProgress(18);
-    setImportStatus('Parsing text & stacked equations...');
-    setImportError(null);
-    pendingExtractedPdfRef.current = candidate;
-    setImportOpen(true);
-
-    const t1 = window.setTimeout(() => {
-      setImportProgress(44);
-      setImportStatus('Detecting vector diagrams...');
-    }, 320);
-
-    const t2 = window.setTimeout(() => {
-      setImportProgress(78);
-      setImportStatus('Indexing Worked Examples...');
-    }, 680);
-
-    const t3 = window.setTimeout(() => {
-      setImportProgress(100);
-      setImportStatus('Ready to study!');
-    }, 1020);
-
-    parseTimersRef.current = [t1, t2, t3];
-  }, []);
-
   const handleContinueFromOverview = () => {
     if (pdfs.length === 0) {
       navigateTo('empty-workspace', 'push');
     } else {
       navigateTo('hub', 'push');
     }
-  };
-
-  const runSampleImportFlow = () => {
-    startMockParsingWorkflow(MOCK_IMPORT_CATALOG[0]);
   };
 
   const openImportSourceSheet = () => {
@@ -387,18 +357,27 @@ export default function App() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const synthesized = createMockPdfFromLocalFile(file.name, file.size);
-    startMockParsingWorkflow(synthesized);
+
+    const uploadedDoc = createEmptyPdfFromLocalFile(file.name);
+    setPdfs((prev) => [uploadedDoc, ...prev]);
+    setActivePdfId(uploadedDoc.id);
+    setSelectedExampleId('');
+    setImportFileName(uploadedDoc.fileName);
+    setImportPageCount(uploadedDoc.pageCount);
+    setImportSubject(uploadedDoc.subject);
+    showToast(`Added ${uploadedDoc.fileName} to Study Shelf`);
+    navigateTo('hub', 'push');
   };
 
   const handleCancelImport = () => {
-    clearParseTimers();
     setImportOpen(false);
+    setImportProgress(0);
+    setImportStatus('');
+    setImportError(null);
   };
 
   const handleOpenExtracted = () => {
     const extracted = pendingExtractedPdfRef.current;
-    clearParseTimers();
     setImportOpen(false);
     if (!extracted) return;
 
@@ -407,9 +386,7 @@ export default function App() {
       return exists ? prev : [extracted, ...prev];
     });
     setActivePdfId(extracted.id);
-    if (extracted.examples[0]) {
-      setSelectedExampleId(extracted.examples[0].id);
-    }
+    setSelectedExampleId(extracted.examples[0]?.id ?? '');
     navigateTo('extraction-complete', 'push');
   };
 
@@ -418,9 +395,11 @@ export default function App() {
       const next = prev.filter((p) => p.id !== id);
       if (id === activePdfId && next.length > 0) {
         setActivePdfId(next[0].id);
-        if (next[0].examples[0]) setSelectedExampleId(next[0].examples[0].id);
+        setSelectedExampleId(next[0].examples[0]?.id ?? '');
       }
       if (next.length === 0) {
+        setActivePdfId('');
+        setSelectedExampleId('');
         setLibraryModalOpen(false);
         navigateTo('empty-workspace', 'fade');
       }
@@ -431,7 +410,7 @@ export default function App() {
 
   const handleSendChatMessage = async (
     text: string,
-    liveParams: Record<string, number | string>,
+    _liveParams: Record<string, number | string>,
   ) => {
     if (!activePdf || !activeExample) return;
     const key = activeExample.id;
@@ -447,39 +426,8 @@ export default function App() {
       ...prev,
       [key]: [...(prev[key] ?? []), userMsg],
     }));
-    setIsSendingChat(true);
-    setChatError(null);
-
-    await new Promise((resolve) => window.setTimeout(resolve, 480));
-
-    const replyText = generateMockTutorReply(text, {
-      studyMode,
-      pdfFileName: activePdf.fileName,
-      example: activeExample,
-      attachedDiagram:
-        attachedDiagramLabel || `${activeExample.figureLabel} (p. ${activeExample.pageNumber})`,
-      params: {
-        mass: Number(liveParams.mass ?? activeExample.defaultParams.mass),
-        angle: Number(liveParams.angle ?? activeExample.defaultParams.angle),
-        friction: Number(liveParams.friction ?? activeExample.defaultParams.friction),
-        velocity: Number(liveParams.velocity ?? activeExample.defaultParams.velocity),
-        upperBound: Number(liveParams.upperBound ?? activeExample.defaultParams.upperBound),
-        resistance: Number(liveParams.resistance ?? activeExample.defaultParams.resistance),
-      },
-    });
-
-    const botMsg: ChatMessage = {
-      id: `a-${Date.now()}`,
-      role: 'assistant',
-      text: replyText,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-
-    setChatHistoryByExample((prev) => ({
-      ...prev,
-      [key]: [...(prev[key] ?? []), botMsg],
-    }));
     setIsSendingChat(false);
+    setChatError('Tutor backend is not connected yet. Connect your backend API to generate live tutor replies.');
   };
 
   const handleAskAboutDiagram = (diagramLabel: string, page: PdfPageData) => {
@@ -494,10 +442,12 @@ export default function App() {
   };
 
   const totalExamplesCount = useMemo(
-    () =>
-      pdfs.reduce((acc, item) => acc + (item.id === 'engphys-ch04' ? 12 : item.examples.length), 0),
+    () => pdfs.reduce((acc, item) => acc + item.examples.length, 0),
     [pdfs],
   );
+
+  const effectiveScreen: ScreenId =
+    PDF_REQUIRED_SCREENS.has(screen) && !activePdf ? 'empty-workspace' : screen;
 
   const screenMotionProps = useMemo(() => {
     if (navDirection === 'push') {
@@ -524,7 +474,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="rug-app-backdrop h-[100dvh] w-full overflow-hidden bg-[#e7e5df] dark:bg-[#090908] text-ink font-body antialiased flex items-center justify-center sm:p-4 transition-colors duration-200">
-        {/* Hidden Local PDF File Input (Frontend-Only Mock Synthesizer) */}
+        {/* Hidden Local PDF File Input */}
         <input
           ref={fileInputRef}
           type="file"
@@ -537,28 +487,27 @@ export default function App() {
         <div className="rug-app-shell relative w-full h-full sm:max-w-[430px] sm:h-[min(864px,calc(100dvh-32px))] sm:rounded-[32px] sm:border sm:border-edge sm:shadow-xl bg-surface overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={screen}
+              key={effectiveScreen}
               initial={screenMotionProps.initial}
               animate={screenMotionProps.animate}
               exit={screenMotionProps.exit}
               transition={SPRING_SCREEN}
               className={`h-full w-full ${cheatSheetOpen || studyExportOpen ? 'print-hide' : ''}`}
             >
-              {screen === 'splash' && (
+              {effectiveScreen === 'splash' && (
                 <SplashScreen onContinue={() => navigateTo('overview', 'fade')} />
               )}
 
-              {screen === 'overview' && (
+              {effectiveScreen === 'overview' && (
                 <OverviewScreen
                   studyMode={studyMode}
                   onSelectStudyMode={setStudyMode}
                   onOpenSciCalcGuide={() => navigateTo('scicalc-guide', 'push')}
                   onContinueWithPdf={handleContinueFromOverview}
-                  onExploreSample={runSampleImportFlow}
                 />
               )}
 
-              {screen === 'scicalc-guide' && (
+              {effectiveScreen === 'scicalc-guide' && (
                 <SciCalcGuideScreen
                   calculatorModel={settings.calculatorModel}
                   onChangeCalculatorModel={(model) =>
@@ -574,15 +523,17 @@ export default function App() {
                 />
               )}
 
-              {screen === 'empty-workspace' && (
+              {effectiveScreen === 'empty-workspace' && (
                 <EmptyWorkspaceScreen
                   onImportPdf={openImportSourceSheet}
-                  onLoadSample={runSampleImportFlow}
                   onBackToOverview={() => navigateTo('overview', 'pop')}
+                  onOpenSettings={() => navigateTo('settings', 'push')}
+                  onOpenStudyExport={() => setStudyExportOpen(true)}
+                  onOpenSciCalcGuide={() => navigateTo('scicalc-guide', 'push')}
                 />
               )}
 
-              {screen === 'extraction-complete' && activePdf && (
+              {effectiveScreen === 'extraction-complete' && activePdf && (
                 <ExtractionCompleteScreen
                   pdf={activePdf}
                   onBack={() => navigateTo('hub', 'pop')}
@@ -591,7 +542,7 @@ export default function App() {
                 />
               )}
 
-              {screen === 'hub' && activePdf && (
+              {effectiveScreen === 'hub' && activePdf && (
                 <ExtractedHubScreen
                   activePdf={activePdf}
                   selectedExampleId={selectedExampleId}
@@ -635,7 +586,7 @@ export default function App() {
                 />
               )}
 
-              {screen === 'pdf-reader' && activePdf && (
+              {effectiveScreen === 'pdf-reader' && activePdf && (
                 <PdfReaderScreen
                   pdf={activePdf}
                   autoDetectDiagrams={settings.autoDetectDiagrams}
@@ -654,7 +605,7 @@ export default function App() {
                 />
               )}
 
-              {screen === 'tutor-chat' && activePdf && activeExample && (
+              {effectiveScreen === 'tutor-chat' && activePdf && activeExample && (
                 <TutorChatScreen
                   key={activeExample.id}
                   pdf={activePdf}
@@ -680,7 +631,22 @@ export default function App() {
                 />
               )}
 
-              {screen === 'scicalc-coach' && activeExample && (
+              {effectiveScreen === 'tutor-chat' && activePdf && !activeExample && (
+                <div className="h-full w-full bg-surface flex flex-col items-center justify-center p-lg gap-md text-center">
+                  <p className="font-body text-body text-ink2">
+                    No worked examples extracted for {activePdf.fileName} yet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('hub', 'pop')}
+                    className="h-10 px-4 text-meta font-semibold rounded-pill bg-night text-night-foreground cursor-pointer"
+                  >
+                    Back to Hub
+                  </button>
+                </div>
+              )}
+
+              {effectiveScreen === 'scicalc-coach' && activeExample && (
                 <SciCalcCoachScreen
                   example={activeExample}
                   calculatorModel={settings.calculatorModel}
@@ -691,7 +657,22 @@ export default function App() {
                 />
               )}
 
-              {screen === 'reviewer' && activePdf && (
+              {effectiveScreen === 'scicalc-coach' && activePdf && !activeExample && (
+                <div className="h-full w-full bg-surface flex flex-col items-center justify-center p-lg gap-md text-center">
+                  <p className="font-body text-body text-ink2">
+                    Select an extracted worked example to launch the Sci-Calc Keystroke Coach.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo('hub', 'pop')}
+                    className="h-10 px-4 text-meta font-semibold rounded-pill bg-night text-night-foreground cursor-pointer"
+                  >
+                    Back to Hub
+                  </button>
+                </div>
+              )}
+
+              {effectiveScreen === 'reviewer' && activePdf && (
                 <ReviewerScreen
                   pdf={activePdf}
                   stackedFractions={settings.humanStackedFractions}
@@ -708,7 +689,7 @@ export default function App() {
                 />
               )}
 
-              {screen === 'test-me' && activePdf && (
+              {effectiveScreen === 'test-me' && activePdf && (
                 <TestMeScreen
                   key={`${activePdf.id}-${reviewMissedIdx ?? 'start'}`}
                   pdf={activePdf}
@@ -721,7 +702,7 @@ export default function App() {
                 />
               )}
 
-              {screen === 'settings' && (
+              {effectiveScreen === 'settings' && (
                 <SettingsScreen
                   settings={settings}
                   pdfCount={pdfs.length}
@@ -741,9 +722,6 @@ export default function App() {
           {/* Bounded Overlays, Bottom Sheets & Floating Toast (Inside Mobile Shell) */}
           <ImportSourceSheet
             isOpen={importSourceOpen}
-            catalog={MOCK_IMPORT_CATALOG}
-            importedIds={pdfs.map((p) => p.id)}
-            onPickMockPdf={startMockParsingWorkflow}
             onPickLocalFile={triggerLocalPdfPicker}
             onClose={() => setImportSourceOpen(false)}
           />
@@ -767,7 +745,7 @@ export default function App() {
             onSelectPdf={(id) => {
               setActivePdfId(id);
               const found = pdfs.find((p) => p.id === id);
-              if (found?.examples[0]) setSelectedExampleId(found.examples[0].id);
+              setSelectedExampleId(found?.examples[0]?.id ?? '');
               setLibraryModalOpen(false);
               navigateTo('hub', 'fade');
             }}
@@ -880,7 +858,7 @@ export default function App() {
                 const targetPdf = pdfs.find((p) => p.id === citationPdfId);
                 if (targetPdf) {
                   setActivePdfId(targetPdf.id);
-                  if (targetPdf.examples[0]) setSelectedExampleId(targetPdf.examples[0].id);
+                  setSelectedExampleId(targetPdf.examples[0]?.id ?? '');
                 }
               }
               setFlashcardDeck(null);

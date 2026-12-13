@@ -6,9 +6,8 @@ import {
   computeInclineMetrics,
   computeIntegralMetrics,
   computeProjectileMetrics,
-  generateMockTutorReply,
 } from './stemMath';
-import { INITIAL_PDF_LIBRARY } from '../data/libraryData';
+import { createEmptyPdfFromLocalFile } from '../data/libraryData';
 
 test('computeInclineMetrics matches textbook Example 4.2 (30 deg, mu=0.15)', () => {
   const res = computeInclineMetrics(5.0, 30, 0.15);
@@ -47,26 +46,16 @@ test('calculateQuizAccuracy computes rounded percentage safely including 0 total
   assert.equal(calculateQuizAccuracy(5, 5), 100);
 });
 
-test('generateMockTutorReply adapts to studyMode and live slider parameters', () => {
-  const pdf = INITIAL_PDF_LIBRARY[0];
-  const ex = pdf.examples[0];
-
-  const mathReply = generateMockTutorReply('Why does mass cancel?', {
-    studyMode: 'math',
-    pdfFileName: pdf.fileName,
-    example: ex,
-    attachedDiagram: 'Fig. 4.2 (p. 19)',
-    params: ex.defaultParams,
-  });
-  assert.match(mathReply, /cancels cleanly/i);
-  assert.match(mathReply, /30°/);
-
-  const wordsReply = generateMockTutorReply('Why does mass cancel?', {
-    studyMode: 'words',
-    pdfFileName: pdf.fileName,
-    example: ex,
-    attachedDiagram: 'Fig. 4.2 (p. 19)',
-    params: ex.defaultParams,
-  });
-  assert.match(wordsReply, /Great intuition check/i);
+test('createEmptyPdfFromLocalFile creates an unpopulated PDF shell with zero mock items', () => {
+  const doc = createEmptyPdfFromLocalFile('Lecture_01_Notes.pdf');
+  assert.equal(doc.fileName, 'Lecture_01_Notes.pdf');
+  assert.equal(doc.subject, 'Engineering');
+  assert.equal(doc.pageCount, 0);
+  assert.equal(doc.diagramCount, 0);
+  assert.equal(doc.examples.length, 0);
+  assert.equal(doc.formulas.length, 0);
+  assert.equal(doc.pages.length, 0);
+  assert.equal(doc.quizQuestions.length, 0);
+  assert.equal(doc.examTraps.length, 0);
+  assert.equal(doc.isCustomUpload, true);
 });

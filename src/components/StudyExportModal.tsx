@@ -383,10 +383,14 @@ export const StudyExportModal: React.FC<StudyExportModalProps> = ({
             {selectedItemCount === 0 ? (
               <div className="my-auto bg-card border border-dashed border-edge rounded-xl p-lg flex flex-col items-center text-center gap-sm">
                 <h2 className="font-title text-section-title text-ink">
-                  Select at least one section
+                  {!sections.equations && !sections.flashcards && !sections.tutorExplanations
+                    ? 'Select at least one section'
+                    : 'Nothing to export yet'}
                 </h2>
                 <p className="font-body text-meta text-ink2 max-w-[270px]">
-                  Enable Equations, Flashcards, or Tutor Notes above to preview and export your study packet.
+                  {!sections.equations && !sections.flashcards && !sections.tutorExplanations
+                    ? 'Enable Equations, Flashcards, or Tutor Notes above to preview and export your study packet.'
+                    : 'Import a PDF, bookmark equations, or save tutor notes to build your Markdown or PDF study packet.'}
                 </p>
               </div>
             ) : previewMode === 'markdown' ? (

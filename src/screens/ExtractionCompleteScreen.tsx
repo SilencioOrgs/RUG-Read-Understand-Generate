@@ -87,7 +87,7 @@ export const ExtractionCompleteScreen: React.FC<ExtractionCompleteScreenProps> =
               className="rug-glass-card-subtle rounded-base p-md flex flex-col gap-xs"
             >
               <span className="font-title text-card-title text-ink tabular-nums">
-                {pdf.id === 'engphys-ch04' ? 12 : pdf.examples.length}
+                {pdf.examples.length}
               </span>
               <span className="font-caption text-caption text-ink2">Worked Examples</span>
             </motion.div>
@@ -103,21 +103,27 @@ export const ExtractionCompleteScreen: React.FC<ExtractionCompleteScreenProps> =
           </div>
 
           <div className="flex flex-col gap-sm pt-xs">
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              type="button"
-              onClick={onContinueToChat}
-              className="w-full h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
-            >
-              <span>Continue to Chat</span>
-            </motion.button>
+            {pdf.examples.length > 0 && (
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                type="button"
+                onClick={onContinueToChat}
+                className="w-full h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
+              >
+                <span>Continue to Chat</span>
+              </motion.button>
+            )}
             <motion.button
               whileTap={{ scale: 0.98 }}
               type="button"
               onClick={onViewHub}
-              className="w-full h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-orange-pale text-ink hover:opacity-90 transition-opacity cursor-pointer"
+              className={`w-full h-10 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-opacity cursor-pointer ${
+                pdf.examples.length > 0
+                  ? 'bg-orange-pale text-ink hover:opacity-90'
+                  : 'bg-night text-night-foreground hover:bg-night2'
+              }`}
             >
-              <span>View Examples &amp; Test Me</span>
+              <span>{pdf.examples.length > 0 ? 'View Examples & Test Me' : 'Open Study Hub'}</span>
             </motion.button>
           </div>
         </motion.section>
