@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  SCI_CALC_PRESETS,
   evaluateCalculatorLatex,
   latexToMathExpr,
   solveEquationForX,
@@ -85,3 +86,61 @@ test('toExactFractionString converts repeating decimals cleanly and skips intege
   assert.equal(toExactFractionString(-0.75), '-3/4');
   assert.equal(toExactFractionString(5), null);
 });
+
+test('SCI_CALC_PRESETS have valid non-destructive step sequences and exact expected outputs', () => {
+  assert.equal(SCI_CALC_PRESETS.length, 4);
+
+  const destructiveInsertKeys = new Set(['integral', 'sin', 'cos', 'tan', 'plus', 'minus', 'frac', 'sqrt']);
+
+  for (const preset of SCI_CALC_PRESETS) {
+    assert.ok(preset.steps.length > 0, `${preset.id} must have coaching steps`);
+    assert.deepEqual(
+      preset.coachKeyIds,
+      preset.steps.map((s) => s.keyId),
+      `${preset.id} coachKeyIds must stay in sync with steps`,
+    );
+    assert.ok(preset.completionNote.trim().length > 0, `${preset.id} must have a completionNote`);
+    for (const step of preset.steps) {
+      assert.ok(step.instruction.trim().length > 0, `${preset.id} step ${step.keyId} needs an instruction`);
+    }
+    if (preset.latex.trim().length > 0) {
+      for (const step of preset.steps) {
+        assert.equal(
+          destructiveInsertKeys.has(step.keyId),
+          false,
+          `Pre-loaded preset ${preset.id} must not instruct pressing destructive insertion key "${step.keyId}"`,
+        );
+      }
+    }
+  }
+
+  // 1. SHIFT + SOLVE
+  const shiftSolve = SCI_CALC_PRESETS.find((p) => p.id === 'shift-solve')!;
+  const solveRes = solveEquationForX(shiftSolve.latex, shiftSolve.angleUnit);
+  assert.equal(solveRes.ok, true);
+  assert.match(solveRes.decimalText, /^X = 1\.676470588/);
+
+  // 2. Definite ∫dx
+  const integration = SCI_CALC_PRESETS.find((p) => p.id === 'integration')!;
+  const intRes = evaluateCalculatorLatex(integration.latex, integration.angleUnit);
+  assert.equal(intRes.ok, true);
+  assert.equal(intRes.exactText, '32/3');
+
+  // 3. Pol(3, 4) starts empty for from-scratch entry and evaluates to r=5, θ=53.1301°
+  const polar = SCI_CALC_PRESETS.find((p) => p.id === 'complex-polar')!;
+  assert.equal(polar.latex, '');
+  const polRes = evaluateCalculatorLatex('\\operatorname{Pol}\\left(3,4\\right)', polar.angleUnit);
+  assert.equal(polRes.ok, true);
+  assert.match(polRes.decimalText, /r=5, θ=53\.1301°/);
+
+  // 4. Trig (DEG) starts in RAD trap mode, switches to DEG, and yields positive 3.6269 m/s^2
+  const trig = SCI_CALC_PRESETS.find((p) => p.id === 'trig-deg')!;
+  assert.equal(trig.angleUnit, 'RAD');
+  const radTrap = evaluateCalculatorLatex(trig.latex, 'RAD');
+  assert.equal(radTrap.ok, true);
+  assert.ok((radTrap.numericValue ?? 0) < -9);
+  const degFixed = evaluateCalculatorLatex(trig.latex, 'DEG');
+  assert.equal(degFixed.ok, true);
+  assert.ok(Math.abs((degFixed.numericValue ?? 0) - 3.626942657) < 1e-4);
+});
+

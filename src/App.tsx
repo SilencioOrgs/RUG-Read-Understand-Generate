@@ -40,6 +40,25 @@ import { FormulaCheatSheetModal } from './components/FormulaCheatSheetModal';
 import { EquationPlotterModal } from './components/EquationPlotterModal';
 import { DimensionalValidatorModal } from './components/DimensionalValidatorModal';
 import { StudyExportModal } from './components/StudyExportModal';
+import { OfflineIndicator } from './components/PWAInstallButton';
+import {
+  DEFAULT_LOCAL_AI_CONFIG,
+  askLocalAiTutor,
+  enrichPdfWithLocalAi,
+} from './utils/localAiClient';
+import {
+  buildStudyDocFromExtractedPages,
+  extractRawPagesFromPdfBuffer,
+} from './utils/localPdfParser';
+import {
+  clearOfflineDbAll,
+  deletePdfBlobOffline,
+  estimateOfflineStorageMb,
+  loadOfflineWorkspace,
+  savePdfBlobOffline,
+  saveWorkspaceKvOffline,
+  syncPdfsToOfflineDb,
+} from './utils/offlineDb';
 
 type NavDirection = 'push' | 'pop' | 'tab' | 'fade';
 
@@ -60,6 +79,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   degRadAngleAlert: true,
   autoDetectDiagrams: true,
   cacheSizeMb: 0,
+  localAi: DEFAULT_LOCAL_AI_CONFIG,
 };
 
 function loadStoredPdfs(): PdfDocumentItem[] {
@@ -84,6 +104,10 @@ function loadStoredSettings(): AppSettings {
         ...DEFAULT_SETTINGS,
         ...parsed,
         darkMode: resolveDarkModeFlag(parsed?.darkMode, DEFAULT_SETTINGS.darkMode),
+        localAi: {
+          ...DEFAULT_LOCAL_AI_CONFIG,
+          ...(parsed?.localAi && typeof parsed.localAi === 'object' ? parsed.localAi : {}),
+        },
       };
     }
     const legacyRaw = localStorage.getItem(STORAGE_KEYS.legacySettings);
@@ -234,12 +258,48 @@ export default function App() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const offlineHydratedRef = useRef(false);
+
+  // Hydrate offline IndexedDB workspace once on mount
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const snapshot = await loadOfflineWorkspace();
+      if (!active) return;
+      if (snapshot) {
+        if (snapshot.pdfs.length > 0) {
+          setPdfs(snapshot.pdfs);
+          setActivePdfId((prev) => prev || snapshot.pdfs[0].id);
+        }
+        if (snapshot.bookmarks.length > 0) {
+          setBookmarks(snapshot.bookmarks);
+        }
+        if (Object.keys(snapshot.chatHistory).length > 0) {
+          setChatHistoryByExample(snapshot.chatHistory);
+        }
+      }
+      const mb = await estimateOfflineStorageMb();
+      if (active) {
+        setSettings((s) => (s.cacheSizeMb === mb ? s : { ...s, cacheSizeMb: mb }));
+        offlineHydratedRef.current = true;
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEYS.pdfs, JSON.stringify(pdfs));
     } catch {
-      // ignore quota
+      // ignore quota; IndexedDB handles full storage
     }
+    if (!offlineHydratedRef.current) return;
+    void syncPdfsToOfflineDb(pdfs)
+      .then(() => estimateOfflineStorageMb())
+      .then((mb) => setSettings((s) => (s.cacheSizeMb === mb ? s : { ...s, cacheSizeMb: mb })))
+      .catch(() => {});
   }, [pdfs]);
 
   useEffect(() => {
@@ -268,6 +328,8 @@ export default function App() {
     } catch {
       // ignore
     }
+    if (!offlineHydratedRef.current) return;
+    void saveWorkspaceKvOffline('bookmarks', bookmarks).catch(() => {});
   }, [bookmarks]);
 
   useEffect(() => {
@@ -276,6 +338,8 @@ export default function App() {
     } catch {
       // ignore
     }
+    if (!offlineHydratedRef.current) return;
+    void saveWorkspaceKvOffline('chatHistory', chatHistoryByExample).catch(() => {});
   }, [chatHistoryByExample]);
 
   const showToast = useCallback((msg: string) => {
@@ -353,20 +417,64 @@ export default function App() {
     fileInputRef.current?.click();
   };
 
-  const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
-    const uploadedDoc = createEmptyPdfFromLocalFile(file.name);
-    setPdfs((prev) => [uploadedDoc, ...prev]);
-    setActivePdfId(uploadedDoc.id);
-    setSelectedExampleId('');
-    setImportFileName(uploadedDoc.fileName);
-    setImportPageCount(uploadedDoc.pageCount);
-    setImportSubject(uploadedDoc.subject);
-    showToast(`Added ${uploadedDoc.fileName} to Study Shelf`);
-    navigateTo('hub', 'push');
+    setImportFileName(file.name);
+    setImportPageCount(0);
+    setImportSubject('Scanning...');
+    setImportProgress(8);
+    setImportStatus('Reading PDF locally on device...');
+    setImportError(null);
+    pendingExtractedPdfRef.current = null;
+    setImportOpen(true);
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const { totalPages, pages } = await extractRawPagesFromPdfBuffer(buffer, (pct, msg) => {
+        setImportProgress(pct);
+        setImportStatus(msg);
+      });
+
+      setImportPageCount(totalPages);
+      setImportProgress(74);
+      setImportStatus('Indexing equations & pages offline...');
+
+      let extractedDoc = buildStudyDocFromExtractedPages(file.name, pages);
+      setImportSubject(extractedDoc.subject);
+
+      await savePdfBlobOffline(extractedDoc.id, file.name, buffer, file.type || 'application/pdf');
+
+      if (settings.localAi.autoEnrichOnImport) {
+        setImportProgress(86);
+        setImportStatus(`Checking Local AI (${settings.localAi.provider}) for deeper notes...`);
+        const aiResult = await enrichPdfWithLocalAi(extractedDoc, settings.localAi);
+        extractedDoc = aiResult.doc;
+        setImportStatus(
+          aiResult.enriched
+            ? 'Offline PDF.js + Local AI extraction complete!'
+            : 'Offline PDF.js extraction complete (Local AI idle).',
+        );
+      } else {
+        setImportStatus('Offline PDF.js extraction complete!');
+      }
+
+      pendingExtractedPdfRef.current = extractedDoc;
+      setImportProgress(100);
+      const mb = await estimateOfflineStorageMb();
+      setSettings((s) => ({ ...s, cacheSizeMb: mb }));
+    } catch (err) {
+      // Keep fallback shell option only if file is not parseable as PDF
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Could not read this PDF file. Please select a valid .pdf document.';
+      setImportError(`Offline PDF parse failed: ${msg}`);
+      const fallback = createEmptyPdfFromLocalFile(file.name);
+      pendingExtractedPdfRef.current = fallback;
+    }
   };
 
   const handleCancelImport = () => {
@@ -387,10 +495,16 @@ export default function App() {
     });
     setActivePdfId(extracted.id);
     setSelectedExampleId(extracted.examples[0]?.id ?? '');
+    showToast(`Saved ${extracted.fileName} offline`);
     navigateTo('extraction-complete', 'push');
   };
 
   const handleDeletePdf = (id: string) => {
+    void deletePdfBlobOffline(id)
+      .then(() => estimateOfflineStorageMb())
+      .then((mb) => setSettings((s) => ({ ...s, cacheSizeMb: mb })))
+      .catch(() => {});
+
     setPdfs((prev) => {
       const next = prev.filter((p) => p.id !== id);
       if (id === activePdfId && next.length > 0) {
@@ -405,12 +519,12 @@ export default function App() {
       }
       return next;
     });
-    showToast('Removed PDF from Study Shelf');
+    showToast('Removed PDF from offline storage');
   };
 
   const handleSendChatMessage = async (
     text: string,
-    _liveParams: Record<string, number | string>,
+    liveParams: Record<string, number | string>,
   ) => {
     if (!activePdf || !activeExample) return;
     const key = activeExample.id;
@@ -422,12 +536,46 @@ export default function App() {
       timestamp,
     };
 
+    const priorMessages = chatHistoryByExample[key] ?? [];
     setChatHistoryByExample((prev) => ({
       ...prev,
       [key]: [...(prev[key] ?? []), userMsg],
     }));
-    setIsSendingChat(false);
-    setChatError('Tutor backend is not connected yet. Connect your backend API to generate live tutor replies.');
+    setChatError(null);
+    setIsSendingChat(true);
+
+    try {
+      const replyText = await askLocalAiTutor({
+        config: settings.localAi,
+        pdf: activePdf,
+        example: activeExample,
+        studyMode,
+        calculatorModel: settings.calculatorModel,
+        liveParams,
+        history: priorMessages,
+        question: text,
+      });
+
+      const assistantMsg: ChatMessage = {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        text: replyText,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      setChatHistoryByExample((prev) => ({
+        ...prev,
+        [key]: [...(prev[key] ?? []), assistantMsg],
+      }));
+    } catch (err) {
+      setChatError(
+        err instanceof Error
+          ? err.message
+          : 'Could not reach your Local AI engine. Check Settings → Local AI Engine.',
+      );
+    } finally {
+      setIsSendingChat(false);
+    }
   };
 
   const handleAskAboutDiagram = (diagramLabel: string, page: PdfPageData) => {
@@ -450,24 +598,25 @@ export default function App() {
     PDF_REQUIRED_SCREENS.has(screen) && !activePdf ? 'empty-workspace' : screen;
 
   const screenMotionProps = useMemo(() => {
+    const fastExit = { duration: 0.12, ease: 'easeOut' as const };
     if (navDirection === 'push') {
       return {
         initial: { opacity: 0, x: 24 },
         animate: { opacity: 1, x: 0 },
-        exit: { opacity: 0, x: -16 },
+        exit: { opacity: 0, x: -12, transition: fastExit },
       };
     }
     if (navDirection === 'pop') {
       return {
         initial: { opacity: 0, x: -24 },
         animate: { opacity: 1, x: 0 },
-        exit: { opacity: 0, x: 16 },
+        exit: { opacity: 0, x: 12, transition: fastExit },
       };
     }
     return {
       initial: { opacity: 0, scale: 0.985 },
       animate: { opacity: 1, scale: 1 },
-      exit: { opacity: 0, scale: 0.99 },
+      exit: { opacity: 0, scale: 0.99, transition: fastExit },
     };
   }, [navDirection]);
 
@@ -784,9 +933,15 @@ export default function App() {
             cacheSizeMb={settings.cacheSizeMb}
             onCancel={() => setClearCacheOpen(false)}
             onConfirmClear={() => {
+              void clearOfflineDbAll();
+              setPdfs([]);
+              setBookmarks([]);
+              setChatHistoryByExample({});
+              setActivePdfId('');
+              setSelectedExampleId('');
               setSettings((s) => ({ ...s, cacheSizeMb: 0 }));
               setClearCacheOpen(false);
-              showToast('Simulation cache cleared');
+              showToast('Offline study storage cleared');
             }}
           />
 
@@ -873,6 +1028,7 @@ export default function App() {
           />
 
           <FloatingToast message={toastMessage} />
+          <OfflineIndicator />
         </div>
       </div>
     </MotionConfig>

@@ -37,7 +37,7 @@ interface KeyActionContext {
   alpha: boolean;
   insert: (latex: string) => void;
   evaluate: () => void;
-  solve: () => void;
+  armSolve: () => void;
   toggleSD: () => void;
   backspace: () => void;
   clearAll: () => void;
@@ -52,47 +52,72 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
   const isCanon = calculatorModel === 'Canon F-789SGA';
   const mathfieldHostRef = useRef<HTMLDivElement | null>(null);
   const mathfieldRef = useRef<MathfieldElement | null>(null);
+  const coachBannerRef = useRef<HTMLDivElement | null>(null);
 
-  const [latex, setLatex] = useState<string>('');
-  const [angleUnit, setAngleUnit] = useState<AngleUnit>('DEG');
+  const [latex, setLatex] = useState<string>(activePreset?.latex ?? '');
+  const [angleUnit, setAngleUnit] = useState<AngleUnit>(activePreset?.angleUnit ?? 'DEG');
   const [shiftArmed, setShiftArmed] = useState<boolean>(false);
   const [alphaArmed, setAlphaArmed] = useState<boolean>(false);
+  const [solveArmed, setSolveArmed] = useState<boolean>(false);
   const [ansValue, setAnsValue] = useState<number>(0);
   const [preferExact, setPreferExact] = useState<boolean>(false);
-  const [result, setResult] = useState<CalcEvaluationResult>({
-    ok: true,
-    decimalText: '0',
-    exactText: null,
-    numericValue: 0,
-    label: 'READY',
-  });
+  const [result, setResult] = useState<CalcEvaluationResult>(() =>
+    activePreset
+      ? {
+          ok: true,
+          decimalText: 'Tap highlighted key',
+          exactText: null,
+          numericValue: null,
+          label: activePreset.badge.toUpperCase(),
+        }
+      : {
+          ok: true,
+          decimalText: '0',
+          exactText: null,
+          numericValue: 0,
+          label: 'READY',
+        },
+  );
 
   // Guided keystroke coaching state
   const [coachPreset, setCoachPreset] = useState<CalcCoachPreset | null>(activePreset ?? null);
   const [coachStepIdx, setCoachStepIdx] = useState<number>(0);
+  const [coachCompleted, setCoachCompleted] = useState<boolean>(false);
   const [lastPressedKey, setLastPressedKey] = useState<string | null>(null);
+
+  const loadPresetIntoCalculator = useCallback((preset: CalcCoachPreset) => {
+    setCoachPreset(preset);
+    setCoachStepIdx(0);
+    setCoachCompleted(false);
+    setAngleUnit(preset.angleUnit);
+    setShiftArmed(false);
+    setAlphaArmed(false);
+    setSolveArmed(false);
+    setPreferExact(false);
+    setLatex(preset.latex);
+    if (mathfieldRef.current) {
+      mathfieldRef.current.value = preset.latex;
+    }
+    setResult({
+      ok: true,
+      decimalText: 'Tap highlighted key',
+      exactText: null,
+      numericValue: null,
+      label: preset.badge.toUpperCase(),
+    });
+  }, []);
 
   // Sync external preset selection
   useEffect(() => {
     if (!activePreset) return;
-    setCoachPreset(activePreset);
-    setCoachStepIdx(0);
-    setAngleUnit(activePreset.angleUnit);
-    setShiftArmed(false);
-    setAlphaArmed(false);
-    setPreferExact(false);
-    setLatex(activePreset.latex);
-    if (mathfieldRef.current) {
-      mathfieldRef.current.value = activePreset.latex;
-    }
-    setResult({
-      ok: true,
-      decimalText: 'Press highlighted key',
-      exactText: null,
-      numericValue: null,
-      label: activePreset.badge.toUpperCase(),
-    });
-  }, [activePreset]);
+    loadPresetIntoCalculator(activePreset);
+  }, [activePreset, loadPresetIntoCalculator]);
+
+  // Ensure the completion banner is visible alongside the LCD result on compact viewports
+  useEffect(() => {
+    if (!coachCompleted) return;
+    coachBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [coachCompleted]);
 
   const runEvaluate = useCallback(
     (sourceLatex?: string, overrideAngle?: AngleUnit) => {
@@ -100,6 +125,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       const evalRes = evaluateCalculatorLatex(targetLatex, overrideAngle ?? angleUnit, ansValue);
       setResult(evalRes);
       setPreferExact(false);
+      setSolveArmed(false);
       if (evalRes.ok && evalRes.numericValue !== null) {
         setAnsValue(evalRes.numericValue);
       }
@@ -113,12 +139,38 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       const solveRes = solveEquationForX(targetLatex, angleUnit, ansValue);
       setResult(solveRes);
       setPreferExact(false);
+      setSolveArmed(false);
       if (solveRes.ok && solveRes.numericValue !== null) {
         setAnsValue(solveRes.numericValue);
       }
     },
     [angleUnit, ansValue, latex],
   );
+
+  const armSolve = useCallback(() => {
+    const targetLatex = (mathfieldRef.current?.value ?? latex).trim();
+    if (!targetLatex) {
+      setSolveArmed(false);
+      setResult({
+        ok: false,
+        decimalText: '',
+        exactText: null,
+        numericValue: null,
+        label: 'SOLVE',
+        error: 'Syntax ERROR',
+      });
+      return;
+    }
+    setSolveArmed(true);
+    setPreferExact(false);
+    setResult({
+      ok: true,
+      decimalText: 'Solve for X? Press =',
+      exactText: null,
+      numericValue: null,
+      label: 'SOLVE X',
+    });
+  }, [latex]);
 
   // Keep latest callbacks accessible inside MathLive DOM listeners
   const runEvaluateRef = useRef(runEvaluate);
@@ -169,6 +221,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
   }, []);
 
   const insertLatex = useCallback((snippet: string) => {
+    setSolveArmed(false);
     const mf = mathfieldRef.current;
     if (!mf) {
       setLatex((prev) => prev + snippet);
@@ -180,6 +233,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
   }, []);
 
   const handleBackspace = useCallback(() => {
+    setSolveArmed(false);
     const mf = mathfieldRef.current;
     if (!mf) {
       setLatex((prev) => prev.slice(0, -1));
@@ -197,9 +251,11 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
     setLatex('');
     setShiftArmed(false);
     setAlphaArmed(false);
+    setSolveArmed(false);
     setPreferExact(false);
     setCoachPreset(null);
     setCoachStepIdx(0);
+    setCoachCompleted(false);
     onClearPreset?.();
     setResult({
       ok: true,
@@ -210,24 +266,47 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
     });
   }, [onClearPreset]);
 
-  const handleReplayMove = (command: 'moveToPreviousChar' | 'moveToNextChar' | 'moveUp' | 'moveDown') => {
-    const mf = mathfieldRef.current;
-    if (!mf) return;
-    mf.focus();
-    mf.executeCommand(command);
-  };
-
   const advanceCoachIfMatched = (keyId: string) => {
-    if (!coachPreset) return;
-    const expectedKeyId = coachPreset.coachKeyIds[coachStepIdx];
+    if (!coachPreset || coachCompleted) return;
+    const expectedKeyId = coachPreset.steps[coachStepIdx]?.keyId;
     if (expectedKeyId === keyId) {
-      if (coachStepIdx < coachPreset.coachKeyIds.length - 1) {
+      if (coachStepIdx < coachPreset.steps.length - 1) {
         setCoachStepIdx((prev) => prev + 1);
       } else {
-        setCoachPreset(null);
-        setCoachStepIdx(0);
+        setCoachCompleted(true);
+      }
+    } else if (
+      coachStepIdx > 0 &&
+      coachPreset.steps[coachStepIdx - 1]?.keyId === 'shift' &&
+      keyId !== 'shift'
+    ) {
+      // If a stray key cleared SHIFT before the shifted step was pressed, rewind back to SHIFT
+      setCoachStepIdx(coachStepIdx - 1);
+    }
+  };
+
+  const handleReplayMove = (command: 'moveToPreviousChar' | 'moveToNextChar' | 'moveUp' | 'moveDown') => {
+    const mf = mathfieldRef.current;
+    if (mf) {
+      mf.focus();
+      if (command === 'moveToNextChar' && mf.value.includes('\\placeholder')) {
+        const beforePos = mf.position;
+        mf.executeCommand('moveToNextPlaceholder');
+        if (mf.position === beforePos) {
+          mf.executeCommand('moveToNextChar');
+        }
+      } else {
+        mf.executeCommand(command);
       }
     }
+    if (command === 'moveToNextChar') {
+      advanceCoachIfMatched('replay-right');
+    }
+  };
+
+  const handleToggleAngleUnit = () => {
+    setAngleUnit((u) => (u === 'DEG' ? 'RAD' : 'DEG'));
+    advanceCoachIfMatched('mode-deg');
   };
 
   const triggerKeyPress = (spec: CalcKeySpec) => {
@@ -238,8 +317,14 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       shift: shiftArmed,
       alpha: alphaArmed,
       insert: insertLatex,
-      evaluate: () => runEvaluate(),
-      solve: () => runSolve(),
+      evaluate: () => {
+        if (solveArmed) {
+          runSolve();
+        } else {
+          runEvaluate();
+        }
+      },
+      armSolve,
       toggleSD: () => {
         if (result.ok && result.exactText) {
           setPreferExact((prev) => !prev);
@@ -256,26 +341,13 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
   };
 
   const handleLoadPreset = (preset: CalcCoachPreset) => {
-    setCoachPreset(preset);
-    setCoachStepIdx(0);
-    setAngleUnit(preset.angleUnit);
-    setShiftArmed(false);
-    setAlphaArmed(false);
-    setPreferExact(false);
-    setLatex(preset.latex);
-    if (mathfieldRef.current) {
-      mathfieldRef.current.value = preset.latex;
-    }
-    setResult({
-      ok: true,
-      decimalText: 'Tap highlighted key',
-      exactText: null,
-      numericValue: null,
-      label: preset.badge.toUpperCase(),
-    });
+    loadPresetIntoCalculator(preset);
   };
 
-  const expectedCoachKeyId = coachPreset ? coachPreset.coachKeyIds[coachStepIdx] : null;
+  const expectedCoachKeyId =
+    coachPreset && !coachCompleted ? (coachPreset.steps[coachStepIdx]?.keyId ?? null) : null;
+  const activeCoachStep =
+    coachPreset && !coachCompleted ? (coachPreset.steps[coachStepIdx] ?? null) : null;
 
   // Row 1: Scientific Function Keys (6 columns)
   const fnRow1: CalcKeySpec[] = [
@@ -286,9 +358,9 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       alphaLabel: '=',
       ariaLabel: 'CALC, SHIFT for SOLVE, ALPHA for equals sign',
       variant: 'fn',
-      onPress: ({ shift, alpha, insert, solve, evaluate }) => {
+      onPress: ({ shift, alpha, insert, armSolve: arm, evaluate }) => {
         if (shift) {
-          solve();
+          arm();
         } else if (alpha) {
           insert('=');
         } else {
@@ -304,9 +376,9 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       variant: 'fn',
       onPress: ({ shift, insert }) => {
         if (shift) {
-          insert('\\frac{d}{dx}\\left(#0\\right)_{x=#1}');
+          insert('\\frac{d}{dx}\\left(#@\\right)_{x=#?}');
         } else {
-          insert('\\int_{#0}^{#1}\\left(#2\\right)dx');
+          insert('\\int_{#?}^{#?}\\left(#?\\right)dx');
         }
       },
     },
@@ -324,7 +396,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       shiftLabel: '10ˣ',
       ariaLabel: 'Log base n, SHIFT for 10 to the x',
       variant: 'fn',
-      onPress: ({ shift, insert }) => insert(shift ? '10^{#0}' : '\\log_{#0}\\left(#1\\right)'),
+      onPress: ({ shift, insert }) => insert(shift ? '10^{#@}' : '\\log_{#?}\\left(#?\\right)'),
     },
     {
       id: 'frac',
@@ -360,7 +432,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       shiftLabel: 'ⁿ√',
       ariaLabel: 'Power exponent, SHIFT for nth root',
       variant: 'fn',
-      onPress: ({ shift, insert }) => insert(shift ? '\\sqrt[#0]{#1}' : '^{#0}'),
+      onPress: ({ shift, insert }) => insert(shift ? '\\sqrt[#?]{#?}' : '^{#?}'),
     },
     {
       id: 'log',
@@ -368,7 +440,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       shiftLabel: '10ˣ',
       ariaLabel: 'Base-10 logarithm',
       variant: 'fn',
-      onPress: ({ shift, insert }) => insert(shift ? '10^{#0}' : '\\log\\left(#0\\right)'),
+      onPress: ({ shift, insert }) => insert(shift ? '10^{#?}' : '\\log\\left(#@\\right)'),
     },
     {
       id: 'ln',
@@ -378,9 +450,9 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       ariaLabel: 'Natural log, SHIFT for e to the x, ALPHA for Euler e',
       variant: 'fn',
       onPress: ({ shift, alpha, insert }) => {
-        if (shift) insert('e^{#0}');
+        if (shift) insert('e^{#?}');
         else if (alpha) insert('e');
-        else insert('\\ln\\left(#0\\right)');
+        else insert('\\ln\\left(#@\\right)');
       },
     },
     {
@@ -389,7 +461,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       shiftLabel: 'Abs',
       ariaLabel: 'Negative sign, SHIFT for absolute value',
       variant: 'fn',
-      onPress: ({ shift, insert }) => insert(shift ? '\\left|#0\\right|' : '-'),
+      onPress: ({ shift, insert }) => insert(shift ? '\\left|#@\\right|' : '-'),
     },
     {
       id: 'sd',
@@ -410,7 +482,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       ariaLabel: 'Sine, SHIFT for inverse sine',
       variant: 'fn',
       onPress: ({ shift, insert }) =>
-        insert(shift ? '\\sin^{-1}\\left(#0\\right)' : '\\sin\\left(#0\\right)'),
+        insert(shift ? '\\sin^{-1}\\left(#@\\right)' : '\\sin\\left(#@\\right)'),
     },
     {
       id: 'cos',
@@ -419,7 +491,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       ariaLabel: 'Cosine, SHIFT for inverse cosine',
       variant: 'fn',
       onPress: ({ shift, insert }) =>
-        insert(shift ? '\\cos^{-1}\\left(#0\\right)' : '\\cos\\left(#0\\right)'),
+        insert(shift ? '\\cos^{-1}\\left(#@\\right)' : '\\cos\\left(#@\\right)'),
     },
     {
       id: 'tan',
@@ -428,7 +500,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       ariaLabel: 'Tangent, SHIFT for inverse tangent',
       variant: 'fn',
       onPress: ({ shift, insert }) =>
-        insert(shift ? '\\tan^{-1}\\left(#0\\right)' : '\\tan\\left(#0\\right)'),
+        insert(shift ? '\\tan^{-1}\\left(#@\\right)' : '\\tan\\left(#@\\right)'),
     },
     {
       id: 'lparen',
@@ -436,7 +508,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
       shiftLabel: '%',
       ariaLabel: 'Open parenthesis',
       variant: 'fn',
-      onPress: ({ insert }) => insert('\\left(#0\\right)'),
+      onPress: ({ insert }) => insert('\\left(#@\\right)'),
     },
     {
       id: 'rparen',
@@ -506,7 +578,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
         shiftLabel: 'Pol',
         ariaLabel: 'Plus, SHIFT for Polar conversion',
         variant: 'op',
-        onPress: ({ shift, insert }) => insert(shift ? '\\operatorname{Pol}\\left(#0,#1\\right)' : '+'),
+        onPress: ({ shift, insert }) => insert(shift ? '\\operatorname{Pol}\\left(#?,#?\\right)' : '+'),
       },
       {
         id: 'minus',
@@ -514,7 +586,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
         shiftLabel: 'Rec',
         ariaLabel: 'Minus, SHIFT for Rectangular conversion',
         variant: 'op',
-        onPress: ({ shift, insert }) => insert(shift ? '\\operatorname{Rec}\\left(#0,#1\\right)' : '-'),
+        onPress: ({ shift, insert }) => insert(shift ? '\\operatorname{Rec}\\left(#?,#?\\right)' : '-'),
       },
     ],
     [
@@ -530,7 +602,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
         onPress: ({ shift, alpha, insert }) => {
           if (shift) insert('\\pi');
           else if (alpha) insert('e');
-          else insert('\\times 10^{#0}');
+          else insert('\\times 10^{#?}');
         },
       },
       {
@@ -661,25 +733,54 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
 
       {/* Coaching Banner when a preset/trick is active */}
       {coachPreset && (
-        <div className="rug-glass-card border border-orange/45 rounded-lg px-sm py-2 flex items-center justify-between gap-sm">
+        <div
+          ref={coachBannerRef}
+          data-testid="calc-coach-banner"
+          className={`rounded-lg px-sm py-2 flex items-center justify-between gap-sm border transition-colors ${
+            coachCompleted
+              ? 'backdrop-blur-md bg-green-pale/65 dark:bg-green/20 border-green/60 shadow-xs'
+              : 'rug-glass-card border-orange/45'
+          }`}
+        >
           <div className="flex flex-col min-w-0">
-            <span className="font-caption text-[11px] font-semibold text-orange-dark truncate">
-              Coach · Step {coachStepIdx + 1}/{coachPreset.coachKeyIds.length}
+            <span
+              className={`font-caption text-[11px] font-semibold truncate ${
+                coachCompleted ? 'text-[#1f7a3e] dark:text-[#6ee79c]' : 'text-orange-dark'
+              }`}
+            >
+              {coachCompleted
+                ? `✓ Tutorial Complete · ${coachPreset.label}`
+                : `Coach · Step ${coachStepIdx + 1}/${coachPreset.steps.length}`}
             </span>
             <span className="font-caption text-[11px] text-ink2 leading-snug">
-              {coachPreset.hint}
+              {coachCompleted
+                ? coachPreset.completionNote
+                : isCanon && activeCoachStep?.canonInstruction
+                  ? activeCoachStep.canonInstruction
+                  : activeCoachStep?.instruction ?? coachPreset.hint}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setCoachPreset(null);
-              onClearPreset?.();
-            }}
-            className="h-6 px-2 text-[10px] font-semibold rounded-pill bg-surface border border-edge text-ink2 hover:text-ink shrink-0 cursor-pointer"
-          >
-            Dismiss
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleLoadPreset(coachPreset)}
+              className="h-6 px-2 text-[10px] font-semibold rounded-pill bg-surface border border-edge text-ink hover:bg-card shrink-0 cursor-pointer"
+            >
+              Replay
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCoachPreset(null);
+                setCoachCompleted(false);
+                setCoachStepIdx(0);
+                onClearPreset?.();
+              }}
+              className="h-6 px-2 text-[10px] font-semibold rounded-pill bg-surface border border-edge text-ink2 hover:text-ink shrink-0 cursor-pointer"
+            >
+              {coachCompleted ? 'Done' : 'Dismiss'}
+            </button>
+          </div>
         </div>
       )}
 
@@ -762,7 +863,7 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setAngleUnit((u) => (u === 'DEG' ? 'RAD' : 'DEG'))}
+                  onClick={handleToggleAngleUnit}
                   aria-label="Toggle DEG and RAD angle mode"
                   className="px-1.5 rounded-[2px] bg-current/15 hover:bg-current/25 transition-colors cursor-pointer"
                 >
@@ -876,7 +977,11 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
 
           {/* Tactile 4-Way REPLAY Rocker */}
           <div
-            className="mx-auto w-full max-w-[74px] h-[44px] rounded-[22px] bg-gradient-to-b from-[#34373e] to-[#23252a] border border-white/15 shadow-[0_2px_0_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.12)] grid grid-cols-3 grid-rows-3 place-items-center text-white/80"
+            className={`relative mx-auto w-full max-w-[74px] h-[44px] rounded-[22px] bg-gradient-to-b from-[#34373e] to-[#23252a] border border-white/15 shadow-[0_2px_0_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.12)] grid grid-cols-3 grid-rows-3 place-items-center text-white/80 ${
+              expectedCoachKeyId === 'replay-right'
+                ? 'ring-2 ring-[#ff9f43] ring-offset-1 ring-offset-[#1a1b1e] animate-tap-ring z-10'
+                : ''
+            }`}
             aria-label="Cursor navigation replay pad"
           >
             <div />
@@ -903,8 +1008,13 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
             <button
               type="button"
               aria-label="Move cursor right"
+              data-calc-key="replay-right"
               onClick={() => handleReplayMove('moveToNextChar')}
-              className="w-full h-full flex items-center justify-center text-[9px] hover:text-white cursor-pointer"
+              className={`w-full h-full flex items-center justify-center text-[9px] hover:text-white cursor-pointer rounded-r-[18px] transition-colors ${
+                expectedCoachKeyId === 'replay-right'
+                  ? 'bg-[#ff9f43]/30 text-[#ffca3a] font-bold'
+                  : ''
+              }`}
             >
               ▶
             </button>
@@ -918,6 +1028,11 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
               ▼
             </button>
             <div />
+            {expectedCoachKeyId === 'replay-right' && (
+              <span className="pointer-events-none absolute -top-2 -right-1 w-4 h-4 rounded-pill bg-[#ff9f43] text-[#111110] text-[9px] font-bold flex items-center justify-center shadow-xs">
+                {coachStepIdx + 1}
+              </span>
+            )}
           </div>
 
           {/* MODE / DRG */}
@@ -927,10 +1042,20 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
               type="button"
               whileTap={{ scale: 0.92 }}
               aria-label="Switch DEG or RAD angle unit"
-              onClick={() => setAngleUnit((u) => (u === 'DEG' ? 'RAD' : 'DEG'))}
-              className="w-full h-7 rounded-pill bg-[#2c2e33] hover:bg-[#35383e] border border-[#454850] text-[10px] font-mono font-semibold text-white/90 transition-colors cursor-pointer"
+              data-calc-key="mode-deg"
+              onClick={handleToggleAngleUnit}
+              className={`relative w-full h-7 rounded-pill bg-[#2c2e33] hover:bg-[#35383e] border border-[#454850] text-[10px] font-mono font-semibold text-white/90 transition-colors cursor-pointer ${
+                expectedCoachKeyId === 'mode-deg'
+                  ? 'ring-2 ring-[#ff9f43] ring-offset-1 ring-offset-[#1a1b1e] animate-tap-ring z-10'
+                  : ''
+              }`}
             >
               {isCanon ? 'DRG' : angleUnit}
+              {expectedCoachKeyId === 'mode-deg' && (
+                <span className="absolute -top-2 -right-1 w-4 h-4 rounded-pill bg-[#ff9f43] text-[#111110] text-[9px] font-bold flex items-center justify-center">
+                  {coachStepIdx + 1}
+                </span>
+              )}
             </motion.button>
           </div>
 

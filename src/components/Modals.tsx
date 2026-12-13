@@ -88,10 +88,10 @@ export const ImportSourceSheet: React.FC<ImportSourceSheetProps> = ({
                 </svg>
               </div>
               <span className="font-meta text-meta font-semibold text-ink">
-                Upload PDF Document
+                Parse PDF Locally (Offline)
               </span>
               <p className="font-caption text-caption text-ink2 text-pretty">
-                PDFs added now are stored on your shelf. Automated equation, diagram, and quiz extraction will run once the backend service is connected.
+                PDFs are parsed directly on your device using PDF.js and saved to IndexedDB. If a Local AI engine (Ollama / LM Studio) is running, RUG also generates enriched formulas and quizzes offline.
               </p>
             </div>
 

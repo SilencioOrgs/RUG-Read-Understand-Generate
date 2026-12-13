@@ -163,6 +163,15 @@ export interface ChatMessage {
   timestamp: string;
 }
 
+export type LocalAiProvider = 'ollama' | 'openai-compatible' | 'browser-ai';
+
+export interface LocalAiConfig {
+  provider: LocalAiProvider;
+  endpointUrl: string;
+  model: string;
+  autoEnrichOnImport: boolean;
+}
+
 export interface AppSettings {
   darkMode: boolean;
   calculatorModel: CalculatorModel;
@@ -171,6 +180,7 @@ export interface AppSettings {
   degRadAngleAlert: boolean;
   autoDetectDiagrams: boolean;
   cacheSizeMb: number;
+  localAi: LocalAiConfig;
 }
 
 export interface SciCalcTechnique {

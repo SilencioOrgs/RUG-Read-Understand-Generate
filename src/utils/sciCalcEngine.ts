@@ -13,6 +13,12 @@ export interface CalcEvaluationResult {
   error?: 'Syntax ERROR' | 'Math ERROR';
 }
 
+export interface CalcCoachStep {
+  keyId: string;
+  instruction: string;
+  canonInstruction?: string;
+}
+
 export interface CalcCoachPreset {
   id: string;
   label: string;
@@ -22,6 +28,8 @@ export interface CalcCoachPreset {
   mode: 'eval' | 'solve';
   hint: string;
   coachKeyIds: string[];
+  steps: CalcCoachStep[];
+  completionNote: string;
 }
 
 export const SCI_CALC_PRESETS: CalcCoachPreset[] = [
@@ -32,8 +40,24 @@ export const SCI_CALC_PRESETS: CalcCoachPreset[] = [
     latex: '\\frac{12.5}{x+2}=3.4',
     angleUnit: 'DEG',
     mode: 'solve',
-    hint: 'Press SHIFT → CALC (SOLVE) to solve for X numerically.',
+    hint: 'Solve 12.5 / (x + 2) = 3.4 numerically without algebra.',
     coachKeyIds: ['shift', 'calc', 'equals'],
+    steps: [
+      {
+        keyId: 'shift',
+        instruction: 'Tap SHIFT to arm the gold SOLVE function.',
+        canonInstruction: 'Tap 2ndF to arm the gold SOLVE function.',
+      },
+      {
+        keyId: 'calc',
+        instruction: 'Tap CALC (SOLVE) to prepare the numerical X solver.',
+      },
+      {
+        keyId: 'equals',
+        instruction: 'Tap = to solve for X numerically.',
+      },
+    ],
+    completionNote: 'Solved! X = 1.676470588 — no manual algebra needed.',
   },
   {
     id: 'integration',
@@ -42,28 +66,79 @@ export const SCI_CALC_PRESETS: CalcCoachPreset[] = [
     latex: '\\int_{-1}^{3}\\left(2x+3-x^{2}\\right)dx',
     angleUnit: 'RAD',
     mode: 'eval',
-    hint: 'Press = to evaluate the definite integral, then tap S⇔D for 32/3.',
-    coachKeyIds: ['integral', 'equals', 'sd'],
+    hint: 'Evaluate the definite integral and switch to an exact fraction.',
+    coachKeyIds: ['equals', 'sd'],
+    steps: [
+      {
+        keyId: 'equals',
+        instruction: 'Tap = to compute the definite integral from −1 to 3.',
+      },
+      {
+        keyId: 'sd',
+        instruction: 'Tap S⇔D to convert 10.66666667 into exact fraction 32/3.',
+      },
+    ],
+    completionNote: 'Exact area = 32/3 (10.66666667). Tap ∫dx anytime to build your own!',
   },
   {
     id: 'complex-polar',
     label: 'Pol(3, 4)',
     badge: 'Phasor',
-    latex: '\\operatorname{Pol}\\left(3,4\\right)',
+    latex: '',
     angleUnit: 'DEG',
     mode: 'eval',
-    hint: 'Press SHIFT → + for Pol(x, y) to convert rectangular to polar.',
-    coachKeyIds: ['shift', 'plus', 'equals'],
+    hint: 'Build Pol(3, 4) from scratch to convert rectangular to polar.',
+    coachKeyIds: ['shift', 'plus', 'n3', 'replay-right', 'n4', 'equals'],
+    steps: [
+      {
+        keyId: 'shift',
+        instruction: 'Tap SHIFT to unlock the gold Pol(x, y) function.',
+        canonInstruction: 'Tap 2ndF to unlock the gold Pol(x, y) function.',
+      },
+      {
+        keyId: 'plus',
+        instruction: 'Tap + (Pol) to insert the Pol(□, □) template.',
+      },
+      {
+        keyId: 'n3',
+        instruction: 'Tap 3 to enter the x-component (3).',
+      },
+      {
+        keyId: 'replay-right',
+        instruction: 'Tap ▶ on the REPLAY pad to jump to the y-slot.',
+      },
+      {
+        keyId: 'n4',
+        instruction: 'Tap 4 to enter the y-component (4).',
+      },
+      {
+        keyId: 'equals',
+        instruction: 'Tap = to compute magnitude r and phase angle θ.',
+      },
+    ],
+    completionNote: 'Converted! r = 5, θ = 53.1301° (DEG mode).',
   },
   {
     id: 'trig-deg',
     label: 'Trig (DEG)',
     badge: 'Incline',
     latex: '9.8\\left(\\sin\\left(30\\right)-0.15\\cos\\left(30\\right)\\right)',
-    angleUnit: 'DEG',
+    angleUnit: 'RAD',
     mode: 'eval',
-    hint: 'Verify D (DEG) is active on the LCD before evaluating trig.',
-    coachKeyIds: ['sin', 'cos', 'equals'],
+    hint: 'Catch the RAD mode exam trap before evaluating trig.',
+    coachKeyIds: ['mode-deg', 'equals'],
+    steps: [
+      {
+        keyId: 'mode-deg',
+        instruction: 'LCD is in RAD mode! Tap SETUP (RAD) to switch to DEG.',
+        canonInstruction: 'LCD is in RAD mode! Tap SETUP (DRG) to switch to DEG.',
+      },
+      {
+        keyId: 'equals',
+        instruction: 'Now tap = to evaluate 9.8(sin 30° − 0.15 cos 30°).',
+      },
+    ],
+    completionNote: 'Correct! a = 3.6269 m/s² in DEG mode (RAD would give −9.91!).',
   },
 ];
 
