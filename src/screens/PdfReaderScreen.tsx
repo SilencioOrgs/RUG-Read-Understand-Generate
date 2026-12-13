@@ -1,10 +1,32 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BookmarkedEquation, PdfDocumentItem, PdfPageData } from '../types';
 import { StackedMath } from '../components/StackedMath';
 import { DiagramSvg } from '../components/DiagramSvg';
+import { PdfAnnotationOverlay } from '../components/PdfAnnotationOverlay';
+import { PdfAnnotationToolbar } from '../components/PdfAnnotationToolbar';
 import { splitTextByHighlight } from '../utils/sourceCitation';
 import { buildBookmarkFromPdfPage, createPageBookmarkId, isEquationBookmarked } from '../utils/bookmarks';
+import {
+  AnnotationPoint,
+  AnnotationStroke,
+  AnnotationTool,
+  HIGHLIGHTER_SWATCHES,
+  PDF_ANNOTATIONS_STORAGE_KEY,
+  PEN_SWATCHES,
+  PageAnnotationMap,
+  PageHistoryStack,
+  STROKE_SIZE_OPTIONS,
+  StrokeSizeOption,
+  commitPageStrokes,
+  createAnnotationPageKey,
+  createPageHistory,
+  findHitStrokeId,
+  redoPageHistory,
+  sanitizeStoredAnnotations,
+  undoPageHistory,
+} from '../utils/pdfAnnotations';
+import { BUTTON_TAP_PRESS } from '../utils/motionPresets';
 
 interface PdfReaderScreenProps {
   pdf: PdfDocumentItem;
@@ -16,6 +38,16 @@ interface PdfReaderScreenProps {
   highlightText?: string | null;
   onBack: () => void;
   onAskTutorAboutDiagram: (diagramLabel: string, page: PdfPageData) => void;
+}
+
+function loadStoredAnnotations(): PageAnnotationMap {
+  try {
+    const raw = localStorage.getItem(PDF_ANNOTATIONS_STORAGE_KEY);
+    if (!raw) return {};
+    return sanitizeStoredAnnotations(JSON.parse(raw));
+  } catch {
+    return {};
+  }
 }
 
 export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
@@ -39,13 +71,129 @@ export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
   const [pageIdx, setPageIdx] = useState(() => resolveIdx(initialPageNumber));
   const [cropSheetOpen, setCropSheetOpen] = useState(false);
 
+  // Freehand Drawing & Highlighting State
+  const [isMarkupMode, setIsMarkupMode] = useState(false);
+  const [inkVisible, setInkVisible] = useState(true);
+  const [activeTool, setActiveTool] = useState<AnnotationTool>('pen');
+  const [penColor, setPenColor] = useState<string>(PEN_SWATCHES[0].hex);
+  const [highlighterColor, setHighlighterColor] = useState<string>(HIGHLIGHTER_SWATCHES[0].hex);
+  const [sizeId, setSizeId] = useState<StrokeSizeOption['id']>('medium');
+  const [annotationsByPage, setAnnotationsByPage] = useState<PageAnnotationMap>(loadStoredAnnotations);
+  const [historyByPage, setHistoryByPage] = useState<Record<string, PageHistoryStack>>({});
+
   useEffect(() => {
     if (initialPageNumber) {
       setPageIdx(resolveIdx(initialPageNumber));
     }
   }, [initialPageNumber, pdf.id]);
 
+  // Persist page annotations to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(PDF_ANNOTATIONS_STORAGE_KEY, JSON.stringify(annotationsByPage));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [annotationsByPage]);
+
   const currentPage = pages[pageIdx] ?? pages[0];
+  const pageKey = currentPage ? createAnnotationPageKey(pdf.id, currentPage.pageNumber) : '';
+
+  const currentHistory = useMemo<PageHistoryStack>(() => {
+    if (!pageKey) return createPageHistory([]);
+    return historyByPage[pageKey] ?? createPageHistory(annotationsByPage[pageKey] ?? []);
+  }, [pageKey, historyByPage, annotationsByPage]);
+
+  const currentStrokes = currentHistory.present;
+
+  const updateCurrentPageHistory = useCallback(
+    (updater: (prev: PageHistoryStack) => PageHistoryStack) => {
+      if (!pageKey) return;
+      setHistoryByPage((prevMap) => {
+        const base = prevMap[pageKey] ?? createPageHistory(annotationsByPage[pageKey] ?? []);
+        const nextHistory = updater(base);
+        setAnnotationsByPage((prevSaved) => {
+          if (nextHistory.present.length === 0) {
+            if (!(pageKey in prevSaved)) return prevSaved;
+            const copy = { ...prevSaved };
+            delete copy[pageKey];
+            return copy;
+          }
+          return { ...prevSaved, [pageKey]: nextHistory.present };
+        });
+        return { ...prevMap, [pageKey]: nextHistory };
+      });
+    },
+    [pageKey, annotationsByPage],
+  );
+
+  const handleCommitStroke = useCallback(
+    (stroke: AnnotationStroke) => {
+      if (!inkVisible) setInkVisible(true);
+      updateCurrentPageHistory((prev) => commitPageStrokes(prev, [...prev.present, stroke]));
+    },
+    [inkVisible, updateCurrentPageHistory],
+  );
+
+  const handleEraseAtPoint = useCallback(
+    (point: AnnotationPoint) => {
+      updateCurrentPageHistory((prev) => {
+        const hitId = findHitStrokeId(prev.present, point);
+        if (!hitId) return prev;
+        return commitPageStrokes(
+          prev,
+          prev.present.filter((s) => s.id !== hitId),
+        );
+      });
+    },
+    [updateCurrentPageHistory],
+  );
+
+  const handleUndo = useCallback(() => {
+    updateCurrentPageHistory(undoPageHistory);
+  }, [updateCurrentPageHistory]);
+
+  const handleRedo = useCallback(() => {
+    updateCurrentPageHistory(redoPageHistory);
+  }, [updateCurrentPageHistory]);
+
+  const handleClearPage = useCallback(() => {
+    updateCurrentPageHistory((prev) => {
+      if (prev.present.length === 0) return prev;
+      return commitPageStrokes(prev, []);
+    });
+  }, [updateCurrentPageHistory]);
+
+  // Keyboard shortcuts when markup mode is active
+  useEffect(() => {
+    if (!isMarkupMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMarkupMode(false);
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          handleRedo();
+        } else {
+          handleUndo();
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMarkupMode, handleUndo, handleRedo]);
+
+  const activeSizeOption =
+    STROKE_SIZE_OPTIONS.find((opt) => opt.id === sizeId) ?? STROKE_SIZE_OPTIONS[1];
+  const activeColor = activeTool === 'highlighter' ? highlighterColor : penColor;
+  const activeWidth =
+    activeTool === 'highlighter' ? activeSizeOption.highlighterWidth : activeSizeOption.penWidth;
+
   const isHighlightedTarget = Boolean(
     initialPageNumber && currentPage && currentPage.pageNumber === initialPageNumber,
   );
@@ -74,10 +222,10 @@ export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
   return (
     <div className="h-full w-full bg-surface relative overflow-hidden flex flex-col">
       {/* Frosted Glass Top App Bar */}
-      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-sm px-md py-3 rug-glass-bar border-b">
-        <div className="flex items-center gap-xs min-w-0">
+      <header className="relative z-20 shrink-0 min-h-[60px] flex items-center justify-between gap-2 px-md py-3 rug-glass-bar border-b">
+        <div className="flex items-center gap-xs min-w-0 flex-1">
           <motion.button
-            whileTap={{ scale: 0.92 }}
+            whileTap={BUTTON_TAP_PRESS}
             type="button"
             onClick={onBack}
             aria-label="Go back"
@@ -103,15 +251,75 @@ export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
             </span>
           </div>
         </div>
-        <motion.button
-          whileTap={{ scale: 0.95 }}
-          type="button"
-          onClick={() => setCropSheetOpen(true)}
-          className="h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
-        >
-          <span>Crop Diagram</span>
-        </motion.button>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <motion.button
+            whileTap={BUTTON_TAP_PRESS}
+            type="button"
+            aria-pressed={isMarkupMode}
+            aria-label={isMarkupMode ? 'Finish markup' : 'Toggle freehand markup tools'}
+            onClick={() => setIsMarkupMode((prev) => !prev)}
+            className={`h-[34px] px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+              isMarkupMode
+                ? 'bg-orange text-white border-orange-dark shadow-xs'
+                : 'rug-glass-card border-edge/80 text-ink hover:bg-surface'
+            }`}
+          >
+            <svg
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>{isMarkupMode ? 'Done' : 'Markup'}</span>
+          </motion.button>
+
+          <motion.button
+            whileTap={BUTTON_TAP_PRESS}
+            type="button"
+            aria-label="Crop diagram"
+            onClick={() => {
+              setIsMarkupMode(false);
+              setCropSheetOpen(true);
+            }}
+            className="h-[34px] px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
+          >
+            <span>Crop</span>
+          </motion.button>
+        </div>
       </header>
+
+      {/* Collapsible Glass Markup Toolbar */}
+      <AnimatePresence>
+        {isMarkupMode && (
+          <PdfAnnotationToolbar
+            activeTool={activeTool}
+            penColor={penColor}
+            highlighterColor={highlighterColor}
+            sizeId={sizeId}
+            canUndo={currentHistory.past.length > 0}
+            canRedo={currentHistory.future.length > 0}
+            strokeCount={currentStrokes.length}
+            inkVisible={inkVisible}
+            pageNumber={currentPage.pageNumber}
+            onSelectTool={setActiveTool}
+            onSelectPenColor={setPenColor}
+            onSelectHighlighterColor={setHighlighterColor}
+            onSelectSize={setSizeId}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            onToggleInkVisible={() => setInkVisible((v) => !v)}
+            onClearPage={handleClearPage}
+          />
+        )}
+      </AnimatePresence>
 
       {/* PDF Page Canvas ScrollView */}
       <main className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-md pt-md pb-24">
@@ -122,7 +330,7 @@ export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="bg-card border border-hairline rounded-lg p-md flex flex-col gap-md shadow-sm"
+            className="relative bg-card border border-hairline rounded-lg p-md flex flex-col gap-md shadow-sm"
           >
             <div className="flex items-center justify-between border-b border-hairline pb-sm">
               <span className="font-caption text-caption text-ink2">{currentPage.chapterLabel}</span>
@@ -248,6 +456,18 @@ export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
                 ),
               )}
             </p>
+
+            {/* Freehand Drawing & Highlighting Vector Overlay */}
+            <PdfAnnotationOverlay
+              strokes={currentStrokes}
+              isMarkupMode={isMarkupMode}
+              inkVisible={inkVisible}
+              activeTool={activeTool}
+              activeColor={activeColor}
+              activeWidth={activeWidth}
+              onCommitStroke={handleCommitStroke}
+              onEraseAtPoint={handleEraseAtPoint}
+            />
           </motion.article>
         </AnimatePresence>
       </main>
@@ -264,7 +484,17 @@ export const PdfReaderScreen: React.FC<PdfReaderScreenProps> = ({
           >
             <span>Prev</span>
           </motion.button>
-          <span className="font-mono text-meta text-ink tabular-nums">p. {currentPage.pageNumber}</span>
+          <div className="flex items-center gap-1.5 font-mono text-meta text-ink tabular-nums">
+            <span>p. {currentPage.pageNumber}</span>
+            {currentStrokes.length > 0 && (
+              <>
+                <span className="text-ink2/60" aria-hidden="true">·</span>
+                <span className="font-caption text-caption text-ink2">
+                  {currentStrokes.length} {currentStrokes.length === 1 ? 'mark' : 'marks'}
+                </span>
+              </>
+            )}
+          </div>
           <motion.button
             whileTap={{ scale: 0.94 }}
             type="button"

@@ -9,6 +9,7 @@ interface SettingsScreenProps {
   onBack: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onOpenLibrarySwitcher: () => void;
+  onOpenStudyExport: () => void;
   onRequestClearCache: () => void;
 }
 
@@ -19,6 +20,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onBack,
   onUpdateSettings,
   onOpenLibrarySwitcher,
+  onOpenStudyExport,
   onRequestClearCache,
 }) => {
   const cycleCalculatorModel = () => {
@@ -228,6 +230,24 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         {/* Library Management */}
         <section className="rug-glass-card border rounded-lg p-md flex flex-col gap-md">
           <h2 className="font-title text-card-title text-ink">Library Management</h2>
+
+          <div className="flex items-center justify-between gap-sm pb-sm border-b border-hairline">
+            <div className="flex flex-col">
+              <span className="font-body text-body text-ink">Export Study Packet</span>
+              <span className="font-caption text-caption text-ink2">
+                Equations, flashcards &amp; tutor notes (.md / PDF)
+              </span>
+            </div>
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              type="button"
+              onClick={onOpenStudyExport}
+              aria-label="Export study packet as Markdown or PDF"
+              className="h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
+            >
+              Export
+            </motion.button>
+          </div>
 
           <div className="flex items-center justify-between gap-sm pb-sm border-b border-hairline">
             <div className="flex flex-col">

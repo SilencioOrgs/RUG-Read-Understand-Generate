@@ -154,12 +154,17 @@
   --glass-dock-shadow: 0 10px 28px rgba(10, 10, 10, 0.09), 0 1px 3px rgba(10, 10, 10, 0.06);
 
   --glass-card-bg: rgba(255, 255, 255, 0.76);
+  --glass-card-hover-bg: rgba(255, 255, 255, 0.88);
   --glass-card-border: rgba(255, 255, 255, 0.84);
   --glass-card-ring: rgba(10, 10, 10, 0.06);
+  --glass-card-hover-ring: rgba(10, 10, 10, 0.14);
   --glass-card-inset: rgba(255, 255, 255, 0.9);
+  --glass-card-hover-inset: rgba(255, 255, 255, 0.98);
   --glass-card-shadow: 0 2px 10px rgba(10, 10, 10, 0.04);
+  --glass-card-hover-shadow: 0 12px 26px -4px rgba(10, 10, 10, 0.095), 0 4px 10px -2px rgba(10, 10, 10, 0.05);
 
   --glass-subtle-bg: rgba(246, 245, 242, 0.66);
+  --glass-subtle-hover-bg: rgba(255, 255, 255, 0.86);
   --glass-subtle-inset: rgba(255, 255, 255, 0.72);
 }
 
@@ -175,12 +180,17 @@
   --glass-dock-shadow: 0 12px 30px rgba(0, 0, 0, 0.46), 0 1px 3px rgba(0, 0, 0, 0.32);
 
   --glass-card-bg: rgba(27, 27, 25, 0.70);
+  --glass-card-hover-bg: rgba(34, 34, 31, 0.82);
   --glass-card-border: rgba(255, 255, 255, 0.10);
   --glass-card-ring: rgba(255, 255, 255, 0.05);
+  --glass-card-hover-ring: rgba(255, 255, 255, 0.16);
   --glass-card-inset: rgba(255, 255, 255, 0.08);
+  --glass-card-hover-inset: rgba(255, 255, 255, 0.16);
   --glass-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
+  --glass-card-hover-shadow: 0 14px 30px -4px rgba(0, 0, 0, 0.48), 0 4px 12px -2px rgba(0, 0, 0, 0.34);
 
   --glass-subtle-bg: rgba(20, 20, 18, 0.62);
+  --glass-subtle-hover-bg: rgba(31, 31, 28, 0.82);
   --glass-subtle-inset: rgba(255, 255, 255, 0.06);
 }
 
@@ -213,6 +223,63 @@
   -webkit-backdrop-filter: blur(6px) saturate(120%);
   backdrop-filter: blur(6px) saturate(120%);
   box-shadow: inset 0 1px 0 var(--glass-subtle-inset);
+}
+
+/* Tactile Glass Card Hover Elevation & Luminous Rim */
+.rug-card-interactive {
+  will-change: transform;
+  transition:
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rug-card-interactive:hover {
+  background-color: var(--glass-card-hover-bg);
+  border-color: var(--glass-card-hover-ring);
+  box-shadow: inset 0 1px 0 var(--glass-card-hover-inset), var(--glass-card-hover-shadow);
+}
+
+.rug-glass-card-subtle.rug-card-interactive:hover {
+  background-color: var(--glass-subtle-hover-bg);
+}
+
+.rug-card-trap-interactive {
+  will-change: transform;
+  transition:
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rug-card-trap-interactive:hover {
+  border-color: rgba(237, 111, 104, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 12px 24px -4px rgba(237, 111, 104, 0.16);
+}
+
+.dark .rug-card-trap-interactive:hover {
+  border-color: rgba(242, 129, 122, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 28px -4px rgba(242, 129, 122, 0.22);
+}
+
+.rug-math-well {
+  transition:
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .rug-math-well {
+  border-color: var(--color-edge);
+  box-shadow: inset 0 1px 0 var(--glass-card-inset), 0 2px 8px rgba(10, 10, 10, 0.04);
+}
+
+.dark .group:hover .rug-math-well {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 2px 10px rgba(0, 0, 0, 0.32);
 }
 
 /* Native mobile / React Native ScrollView ergonomics */

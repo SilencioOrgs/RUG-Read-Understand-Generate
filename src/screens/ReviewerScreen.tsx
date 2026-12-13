@@ -3,7 +3,18 @@ import { AnimatePresence, motion } from 'motion/react';
 import { BookmarkedEquation, PdfDocumentItem, SourceCitationRequest } from '../types';
 import { StackedMath } from '../components/StackedMath';
 import { buildBookmarkFromFormula, createFormulaBookmarkId, isEquationBookmarked } from '../utils/bookmarks';
-import { CARD_HOVER_TRANSITION, getCardSlideInTransition, SMOOTH_EASE } from '../utils/motionPresets';
+import {
+  BUTTON_HOVER_LIFT,
+  BUTTON_TAP_PRESS,
+  CARD_HOVER_GENTLE,
+  CARD_HOVER_LIFT,
+  CARD_TAP_PRESS,
+  getCardSlideInTransition,
+  SPRING_DISCLOSURE,
+  SPRING_LAYOUT,
+  SPRING_PILL,
+  SPRING_SECTION,
+} from '../utils/motionPresets';
 
 interface ReviewerScreenProps {
   pdf: PdfDocumentItem;
@@ -120,7 +131,8 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
                 role="tab"
                 aria-selected={active}
                 type="button"
-                whileTap={{ scale: 0.95 }}
+                whileHover={!active ? BUTTON_HOVER_LIFT : undefined}
+                whileTap={BUTTON_TAP_PRESS}
                 onClick={() => setFilter(tab)}
                 className={`relative z-0 h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active ? 'text-night-foreground' : 'bg-card text-ink2 border border-edge hover:bg-surface'
@@ -129,7 +141,7 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
                 {active && (
                   <motion.span
                     layoutId="reviewer-filter-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    transition={SPRING_PILL}
                     className="absolute inset-0 bg-night rounded-pill z-0"
                   />
                 )}
@@ -145,10 +157,10 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
             <motion.article
               key={`equations-section-${filter}`}
               layout
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+              initial={{ opacity: 0, y: 12, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.985 }}
+              transition={{ ...SPRING_SECTION, layout: SPRING_LAYOUT }}
               className="rug-glass-card border rounded-lg p-md flex flex-col gap-md"
             >
               <div className="flex items-center justify-between gap-xs">
@@ -175,9 +187,9 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
 
               {displayedFormulas.length === 0 ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                  initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={SPRING_SECTION}
                   className="bg-surface rounded-base p-md border border-dashed border-edge text-center flex flex-col items-center gap-xs"
                 >
                   <span className="font-meta text-meta font-semibold text-ink">
@@ -199,13 +211,14 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
                       <motion.div
                         key={formula.id}
                         layout
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
+                        initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.97 }}
                         transition={getCardSlideInTransition(idx)}
-                        whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
+                        whileHover={CARD_HOVER_LIFT}
+                        whileTap={CARD_TAP_PRESS}
                         data-testid={`reviewer-equation-card-${formula.id}`}
-                        className="group rug-glass-card-subtle rounded-base p-md flex flex-col gap-sm border border-hairline hover:border-edge hover:bg-card/85 hover:shadow-[0_6px_18px_rgba(10,10,10,0.06)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-[border-color,background-color,box-shadow] duration-200 ease-out"
+                        className="group rug-glass-card-subtle rug-card-interactive rounded-base p-md flex flex-col gap-sm border border-hairline"
                       >
                         {/* Header Row: Formula Name + Actions */}
                         <div className="flex items-center justify-between gap-xs">
@@ -261,7 +274,7 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
                         </div>
 
                         {/* Full-Width Uncramped Stacked Equation */}
-                        <div className="bg-card rounded-md px-md py-sm border border-hairline group-hover:border-edge/90 transition-colors duration-200 flex items-center justify-center overflow-x-auto no-scrollbar">
+                        <div className="rug-math-well bg-card rounded-md px-md py-sm border border-hairline flex items-center justify-center overflow-x-auto no-scrollbar">
                           <StackedMath
                             lhs={formula.lhs}
                             num={formula.num}
@@ -278,10 +291,11 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
                             {formula.units}
                           </span>
                           <motion.button
-                            whileTap={{ scale: 0.94 }}
+                            whileHover={BUTTON_HOVER_LIFT}
+                            whileTap={BUTTON_TAP_PRESS}
                             type="button"
                             onClick={() => setActiveTipId(tipOpen ? null : formula.id)}
-                            className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink hover:opacity-90 transition-opacity cursor-pointer"
+                            className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-purple-pale text-ink hover:opacity-95 transition-opacity cursor-pointer"
                           >
                             {tipOpen ? 'Hide Tip' : 'Sci-Calc Tip'}
                           </motion.button>
@@ -293,7 +307,7 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
                               initial={{ opacity: 0, height: 0 }}
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
-                              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                              transition={SPRING_DISCLOSURE}
                               className="overflow-hidden"
                             >
                               <div className="pt-xs border-t border-hairline flex items-center justify-between gap-sm">
@@ -324,20 +338,22 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
             <motion.div
               key={`traps-section-${filter}`}
               layout
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: SMOOTH_EASE }}
+              initial={{ opacity: 0, y: 12, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.985 }}
+              transition={{ ...SPRING_SECTION, layout: SPRING_LAYOUT }}
               className="flex flex-col gap-sm"
             >
               {pdf.examTraps.map((trap, i) => (
                 <motion.article
                   key={i}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  layout
+                  initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={getCardSlideInTransition(i)}
-                  whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
-                  className="bg-red-pale/45 border border-red/40 hover:border-red/70 rounded-lg p-md flex flex-col gap-sm hover:shadow-[0_6px_16px_rgba(237,111,104,0.12)] transition-[border-color,box-shadow] duration-200 ease-out"
+                  whileHover={CARD_HOVER_LIFT}
+                  whileTap={CARD_TAP_PRESS}
+                  className="bg-red-pale/45 border border-red/40 rug-card-trap-interactive rounded-lg p-md flex flex-col gap-sm"
                 >
                   <div className="flex items-center justify-between">
                     <h2 className="font-title text-section-title text-ink">Common Exam Traps</h2>
@@ -358,12 +374,13 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
             <motion.article
               key={`units-section-${filter}`}
               layout
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: SMOOTH_EASE }}
-              whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
-              className="rug-glass-card border hover:border-edge rounded-lg p-md flex flex-col gap-sm hover:shadow-[0_6px_18px_rgba(10,10,10,0.06)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.3)] transition-[border-color,box-shadow] duration-200 ease-out"
+              initial={{ opacity: 0, y: 12, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.985 }}
+              transition={{ ...SPRING_SECTION, layout: SPRING_LAYOUT }}
+              whileHover={CARD_HOVER_GENTLE}
+              whileTap={CARD_TAP_PRESS}
+              className="rug-glass-card rug-card-interactive border rounded-lg p-md flex flex-col gap-sm"
             >
               <div className="flex items-center justify-between">
                 <h2 className="font-title text-section-title text-ink">Dimensional Units Check</h2>
@@ -381,7 +398,8 @@ export const ReviewerScreen: React.FC<ReviewerScreenProps> = ({
       <footer className="absolute bottom-4 left-4 right-4 z-30">
         <div className="rug-glass-dock p-1.5 rounded-pill">
           <motion.button
-            whileTap={{ scale: 0.98 }}
+            whileHover={BUTTON_HOVER_LIFT}
+            whileTap={BUTTON_TAP_PRESS}
             type="button"
             onClick={onQuizMe}
             className="w-full h-11 px-4 text-meta font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground shadow-sm hover:bg-night2 transition-colors cursor-pointer"

@@ -7,7 +7,18 @@ import {
   getBookmarkTopics,
 } from '../utils/bookmarks';
 import { StackedMath } from './StackedMath';
-import { CARD_HOVER_TRANSITION, getCardSlideInTransition } from '../utils/motionPresets';
+import {
+  BUTTON_HOVER_LIFT,
+  BUTTON_TAP_PRESS,
+  CARD_HOVER_GENTLE,
+  CARD_HOVER_LIFT,
+  CARD_TAP_PRESS,
+  getCardSlideInTransition,
+  SPRING_DISCLOSURE,
+  SPRING_PILL,
+  SPRING_SECTION,
+} from '../utils/motionPresets';
+import { validateAllBookmarks } from '../utils/dimensionalAnalysis';
 
 interface BookmarkShelfProps {
   bookmarks: BookmarkedEquation[];
@@ -18,6 +29,7 @@ interface BookmarkShelfProps {
   onStartFlashcards: (deck: BookmarkedEquation[], deckLabel?: string) => void;
   onOpenCheatSheet: () => void;
   onOpenPlotter: (bookmark?: BookmarkedEquation) => void;
+  onOpenValidator: (bookmark?: BookmarkedEquation) => void;
 }
 
 export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
@@ -29,12 +41,14 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
   onStartFlashcards,
   onOpenCheatSheet,
   onOpenPlotter,
+  onOpenValidator,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [topicFilter, setTopicFilter] = useState<string>('All');
   const [expandedTipId, setExpandedTipId] = useState<string | null>(null);
 
   const availableTopics = useMemo(() => getBookmarkTopics(bookmarks), [bookmarks]);
+  const auditSummary = useMemo(() => validateAllBookmarks(bookmarks), [bookmarks]);
 
   const topicCounts = useMemo(() => {
     const counts: Record<string, number> = { All: bookmarks.length };
@@ -86,11 +100,12 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
       {bookmarks.length > 0 && (
         <div className="rug-glass-dock p-1 rounded-pill grid grid-cols-3 gap-xs">
           <motion.button
-            whileTap={{ scale: 0.96 }}
+            whileHover={BUTTON_HOVER_LIFT}
+            whileTap={BUTTON_TAP_PRESS}
             type="button"
             onClick={() => onOpenPlotter(visibleBookmarks[0] ?? bookmarks[0])}
             aria-label="Open interactive curve plotter"
-            className="h-8 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-orange-pale text-ink border border-orange/35 hover:opacity-90 transition-opacity cursor-pointer"
+            className="h-8 px-2 text-[11px] font-semibold rounded-pill inline-flex items-center justify-center gap-1 whitespace-nowrap bg-orange-pale text-ink border border-orange/35 hover:opacity-95 transition-opacity cursor-pointer"
           >
             <svg
               className="w-3.5 h-3.5 shrink-0"
@@ -109,7 +124,8 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
           </motion.button>
 
           <motion.button
-            whileTap={{ scale: 0.96 }}
+            whileHover={BUTTON_HOVER_LIFT}
+            whileTap={BUTTON_TAP_PRESS}
             type="button"
             onClick={onOpenCheatSheet}
             aria-label="Open formula cheat sheet"
@@ -134,7 +150,8 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
           </motion.button>
 
           <motion.button
-            whileTap={{ scale: 0.96 }}
+            whileHover={BUTTON_HOVER_LIFT}
+            whileTap={BUTTON_TAP_PRESS}
             type="button"
             onClick={() =>
               onStartFlashcards(
@@ -161,6 +178,45 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
             <span>Flashcards</span>
           </motion.button>
         </div>
+      )}
+
+      {/* Automated Dimensional Analysis Audit Strip */}
+      {bookmarks.length > 0 && (
+        <motion.button
+          whileHover={CARD_HOVER_GENTLE}
+          whileTap={CARD_TAP_PRESS}
+          type="button"
+          onClick={() => onOpenValidator(visibleBookmarks[0] ?? bookmarks[0])}
+          aria-label="Open automated dimensional analysis validator"
+          data-testid="dimensional-audit-banner"
+          className="group w-full px-3 py-2 rounded-lg rug-glass-card rug-card-interactive border border-edge/70 flex items-center justify-between gap-sm text-left cursor-pointer"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className={`w-5 h-5 rounded-pill text-[11px] font-bold inline-flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+                auditSummary.mismatched === 0
+                  ? 'bg-green-pale text-ink'
+                  : 'bg-red-pale text-ink'
+              }`}
+              aria-hidden="true"
+            >
+              {auditSummary.mismatched === 0 ? '✓' : '!'}
+            </span>
+            <div className="flex flex-col min-w-0">
+              <span className="font-meta text-[12px] font-semibold text-ink truncate tabular-nums">
+                {auditSummary.mismatched === 0
+                  ? `${auditSummary.consistent}/${auditSummary.total} SI Units Consistent`
+                  : `${auditSummary.mismatched} Unit Mismatch${auditSummary.mismatched === 1 ? '' : 'es'} Detected`}
+              </span>
+              <span className="font-caption text-[10px] text-ink2 truncate">
+                Automated dimensional analysis · tap to inspect or test units
+              </span>
+            </div>
+          </div>
+          <span className="h-6 px-2.5 text-[10px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-surface text-ink border border-edge transition-transform duration-200 group-hover:translate-x-0.5">
+            Units Check →
+          </span>
+        </motion.button>
       )}
 
       {/* Real-Time Search & Topic Filter Bar */}
@@ -223,11 +279,12 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
               const active = effectiveTopic === topic;
               const count = topicCounts[topic] ?? 0;
               return (
-                <motion.button
+                  <motion.button
                   key={topic}
                   role="tab"
                   aria-selected={active}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={!active ? BUTTON_HOVER_LIFT : undefined}
+                  whileTap={BUTTON_TAP_PRESS}
                   type="button"
                   onClick={() => setTopicFilter(topic)}
                   className={`relative z-0 h-7 px-3 text-[11px] font-semibold rounded-pill inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
@@ -239,7 +296,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                   {active && (
                     <motion.span
                       layoutId="bookmark-topic-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      transition={SPRING_PILL}
                       className="absolute inset-0 bg-night rounded-pill z-0"
                     />
                   )}
@@ -310,17 +367,21 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                       : 'bg-green-pale';
               const tipOpen = expandedTipId === item.id;
               const topicLabel = getBookmarkTopic(item);
+              const dimResult = auditSummary.resultsById[item.id];
+              const unitsOk = !dimResult || dimResult.status === 'consistent';
 
               return (
                 <motion.article
                   key={item.id}
                   layout
-                  initial={{ opacity: 0, x: 14, scale: 0.98 }}
+                  initial={{ opacity: 0, x: 16, scale: 0.97 }}
                   animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
+                  exit={{ opacity: 0, scale: 0.93, transition: SPRING_SECTION }}
                   transition={getCardSlideInTransition(idx, 0.04)}
-                  whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
-                  className="group snap-start shrink-0 w-[264px] rug-glass-card border hover:border-edge rounded-lg p-md flex flex-col justify-between gap-sm hover:shadow-[0_8px_20px_rgba(10,10,10,0.08)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.34)] transition-[border-color,box-shadow] duration-200 ease-out"
+                  whileHover={CARD_HOVER_LIFT}
+                  whileTap={CARD_TAP_PRESS}
+                  data-testid={`bookmark-card-${item.id}`}
+                  className="group snap-start shrink-0 w-[264px] rug-glass-card rug-card-interactive border rounded-lg p-md flex flex-col justify-between gap-sm"
                 >
                   {/* Top Badges & Unbookmark */}
                   <div className="flex items-center justify-between gap-xs">
@@ -338,6 +399,19 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                         className="h-5 px-2 text-[10px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-yellow-pale/85 text-ink border border-yellow/60 hover:bg-yellow-pale cursor-pointer"
                       >
                         p. {item.pageNumber}
+                      </motion.button>
+                      <motion.button
+                        whileTap={{ scale: 0.92 }}
+                        type="button"
+                        onClick={() => onOpenValidator(item)}
+                        aria-label={`Inspect dimensional analysis for ${item.title}`}
+                        className={`h-5 px-2 text-[10px] font-semibold rounded-pill inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+                          unitsOk
+                            ? 'bg-green-pale/80 text-ink border-green/40 hover:bg-green-pale'
+                            : 'bg-red-pale text-ink border-red/50 hover:bg-red-pale/90'
+                        }`}
+                      >
+                        <span>{unitsOk ? '✓ SI' : '! SI'}</span>
                       </motion.button>
                     </div>
                     <motion.button
@@ -367,7 +441,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                     <h3 className="font-meta text-meta font-semibold text-ink truncate">
                       {item.title}
                     </h3>
-                    <div className="bg-surface rounded-base px-sm py-sm border border-hairline group-hover:border-edge/90 transition-colors duration-200 flex items-center justify-center min-h-[58px] overflow-x-auto no-scrollbar">
+                    <div className="rug-math-well bg-surface rounded-base px-sm py-sm border border-hairline flex items-center justify-center min-h-[58px] overflow-x-auto no-scrollbar">
                       <StackedMath
                         lhs={item.lhs}
                         num={item.num}
@@ -396,7 +470,8 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                           </button>
                         )}
                         <motion.button
-                          whileTap={{ scale: 0.94 }}
+                          whileHover={BUTTON_HOVER_LIFT}
+                          whileTap={BUTTON_TAP_PRESS}
                           type="button"
                           onClick={() => onOpenPlotter(item)}
                           aria-label={`Plot curve for ${item.title}`}
@@ -425,6 +500,7 @@ export const BookmarkShelf: React.FC<BookmarkShelfProps> = ({
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: 'auto' }}
                           exit={{ opacity: 0, height: 0 }}
+                          transition={SPRING_DISCLOSURE}
                           className="overflow-hidden font-caption text-[11px] text-ink2 bg-surface rounded-sm px-xs py-1 border border-hairline"
                         >
                           {item.calcTip}

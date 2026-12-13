@@ -3,7 +3,15 @@ import { motion } from 'motion/react';
 import { BookmarkedEquation, PdfDocumentItem, ScreenId, SourceCitationRequest, WorkedExample } from '../types';
 import { BottomPillNav } from '../components/BottomPillNav';
 import { BookmarkShelf } from '../components/BookmarkShelf';
-import { CARD_HOVER_TRANSITION, getCardSlideInTransition } from '../utils/motionPresets';
+import {
+  BUTTON_HOVER_LIFT,
+  BUTTON_TAP_PRESS,
+  CARD_HOVER_GENTLE,
+  CARD_HOVER_LIFT,
+  CARD_TAP_PRESS,
+  getCardSlideInTransition,
+  SPRING_SECTION,
+} from '../utils/motionPresets';
 
 interface ExtractedHubScreenProps {
   activePdf: PdfDocumentItem;
@@ -20,7 +28,9 @@ interface ExtractedHubScreenProps {
   onInspectBookmarkSource: (bookmark: BookmarkedEquation) => void;
   onStartFlashcards: (deck: BookmarkedEquation[], deckLabel?: string) => void;
   onOpenCheatSheet: () => void;
+  onOpenStudyExport: () => void;
   onOpenPlotter: (bookmark?: BookmarkedEquation) => void;
+  onOpenValidator: (bookmark?: BookmarkedEquation) => void;
   onOpenChat: (ex: WorkedExample) => void;
   onOpenReviewer: () => void;
   onOpenTestMe: () => void;
@@ -42,7 +52,9 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
   onInspectBookmarkSource,
   onStartFlashcards,
   onOpenCheatSheet,
+  onOpenStudyExport,
   onOpenPlotter,
+  onOpenValidator,
   onOpenChat,
   onOpenReviewer,
   onOpenTestMe,
@@ -91,6 +103,30 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
           <motion.button
             whileTap={{ scale: 0.92 }}
             type="button"
+            onClick={onOpenStudyExport}
+            aria-label="Export study summary"
+            title="Export study summary (Markdown / PDF)"
+            className="h-9 px-3 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center gap-1.5 shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
+          >
+            <svg
+              className="w-3.5 h-3.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span className="font-meta text-caption font-semibold whitespace-nowrap">Export</span>
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.92 }}
+            type="button"
             onClick={onOpenSettings}
             aria-label="Open settings"
             className="w-9 h-9 rounded-pill rug-glass-card border border-edge/70 flex items-center justify-center shrink-0 text-ink hover:bg-surface transition-colors cursor-pointer"
@@ -115,10 +151,17 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
       {/* Main ScrollView (bottom padding clears floating pill nav) */}
       <main className="relative z-10 flex-1 overflow-y-auto no-scrollbar flex flex-col gap-md px-md pt-md pb-28">
         {/* Compact PDF Header Card */}
-        <section className="rug-glass-card border rounded-lg p-md flex flex-col gap-sm">
+        <motion.section
+          initial={{ opacity: 0, y: 10, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={SPRING_SECTION}
+          whileHover={CARD_HOVER_GENTLE}
+          data-testid="hub-pdf-header-card"
+          className="rug-glass-card rug-card-interactive border rounded-lg p-md flex flex-col gap-sm"
+        >
           <div className="flex items-center justify-between gap-sm">
             <motion.button
-              whileTap={{ scale: 0.985 }}
+              whileTap={CARD_TAP_PRESS}
               type="button"
               onClick={onOpenLibrarySwitcher}
               className="flex flex-col gap-xs min-w-0 text-left group cursor-pointer"
@@ -139,7 +182,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                   {activePdf.fileName}
                 </h1>
                 <svg
-                  className="w-3.5 h-3.5 text-ink2 shrink-0"
+                  className="w-3.5 h-3.5 text-ink2 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -156,7 +199,8 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
 
           <div className="flex items-center gap-xs pt-xs border-t border-hairline">
             <motion.button
-              whileTap={{ scale: 0.96 }}
+              whileHover={BUTTON_HOVER_LIFT}
+              whileTap={BUTTON_TAP_PRESS}
               type="button"
               onClick={onOpenPdfReader}
               className="flex-1 h-[34px] px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center whitespace-nowrap shrink-0 bg-surface text-ink border border-edge hover:bg-stone transition-colors cursor-pointer"
@@ -164,7 +208,8 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
               Read PDF
             </motion.button>
             <motion.button
-              whileTap={{ scale: 0.96 }}
+              whileHover={BUTTON_HOVER_LIFT}
+              whileTap={BUTTON_TAP_PRESS}
               type="button"
               onClick={onImportPdf}
               className="flex-1 h-[34px] px-3.5 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
@@ -184,7 +229,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
               <span>Import PDF</span>
             </motion.button>
           </div>
-        </section>
+        </motion.section>
 
         {/* Quick-Reference Bookmarked Formulas Shelf */}
         <BookmarkShelf
@@ -196,6 +241,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
           onStartFlashcards={onStartFlashcards}
           onOpenCheatSheet={onOpenCheatSheet}
           onOpenPlotter={onOpenPlotter}
+          onOpenValidator={onOpenValidator}
         />
 
         {/* Section Heading */}
@@ -222,11 +268,12 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                 <motion.article
                   key={ex.id}
                   layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={getCardSlideInTransition(idx)}
-                  whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
-                  className="rug-glass-card border rounded-lg p-md flex flex-col gap-sm hover:shadow-[0_8px_22px_rgba(10,10,10,0.09)] dark:hover:shadow-[0_10px_24px_rgba(0,0,0,0.36)] transition-shadow duration-200 ease-out"
+                  whileHover={CARD_HOVER_GENTLE}
+                  data-testid={`hub-example-card-${ex.id}`}
+                  className="rug-glass-card rug-card-interactive border rounded-lg p-md flex flex-col gap-sm"
                 >
                   <div className="flex items-center justify-between gap-xs">
                     <div className="flex items-center gap-xs">
@@ -238,7 +285,8 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                       </span>
                     </div>
                     <motion.button
-                      whileTap={{ scale: 0.94 }}
+                      whileHover={BUTTON_HOVER_LIFT}
+                      whileTap={BUTTON_TAP_PRESS}
                       type="button"
                       onClick={() =>
                         onInspectSource({
@@ -261,7 +309,8 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
 
                   <footer className="grid grid-cols-3 gap-xs pt-xs">
                     <motion.button
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={BUTTON_HOVER_LIFT}
+                      whileTap={BUTTON_TAP_PRESS}
                       type="button"
                       onClick={() => onOpenChat(ex)}
                       className="h-[34px] px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-night text-night-foreground hover:bg-night2 transition-colors cursor-pointer"
@@ -269,7 +318,8 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                       Chat
                     </motion.button>
                     <motion.button
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={BUTTON_HOVER_LIFT}
+                      whileTap={BUTTON_TAP_PRESS}
                       type="button"
                       onClick={onOpenReviewer}
                       className="h-[34px] px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-card text-ink border border-edge hover:bg-surface transition-colors cursor-pointer"
@@ -277,10 +327,11 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                       Review
                     </motion.button>
                     <motion.button
-                      whileTap={{ scale: 0.95 }}
+                      whileHover={BUTTON_HOVER_LIFT}
+                      whileTap={BUTTON_TAP_PRESS}
                       type="button"
                       onClick={onOpenTestMe}
-                      className="h-[34px] px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-orange-pale text-ink hover:opacity-90 transition-opacity cursor-pointer"
+                      className="h-[34px] px-3 text-caption font-semibold rounded-pill inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 bg-orange-pale text-ink hover:opacity-95 transition-opacity cursor-pointer"
                     >
                       Test Me
                     </motion.button>
@@ -293,13 +344,14 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
               <motion.article
                 key={ex.id}
                 layout
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={getCardSlideInTransition(idx)}
-                whileHover={{ y: -2, transition: CARD_HOVER_TRANSITION }}
-                whileTap={{ scale: 0.985 }}
+                whileHover={CARD_HOVER_LIFT}
+                whileTap={CARD_TAP_PRESS}
                 onClick={() => onSelectExample(ex.id)}
-                className="rug-glass-card border rounded-lg p-md flex flex-col gap-sm cursor-pointer hover:border-edge hover:shadow-[0_6px_18px_rgba(10,10,10,0.07)] dark:hover:shadow-[0_8px_22px_rgba(0,0,0,0.32)] transition-[border-color,box-shadow] duration-200 ease-out"
+                data-testid={`hub-example-card-${ex.id}`}
+                className="group rug-glass-card rug-card-interactive border rounded-lg p-md flex flex-col gap-sm cursor-pointer"
               >
                 <div className="flex items-center gap-xs">
                   <span className="h-6 px-2.5 text-[11px] font-semibold rounded-pill inline-flex items-center whitespace-nowrap shrink-0 bg-blue-pale text-ink">
@@ -315,7 +367,7 @@ export const ExtractedHubScreen: React.FC<ExtractedHubScreenProps> = ({
                     <p className="font-caption text-caption text-ink2 mt-xs">{ex.shortDescription}</p>
                   </div>
                   <svg
-                    className="w-5 h-5 text-ink2 shrink-0"
+                    className="w-5 h-5 text-ink2 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"

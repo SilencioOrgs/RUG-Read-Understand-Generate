@@ -18,6 +18,7 @@ import {
 import { generateMockTutorReply } from './utils/stemMath';
 import { createInitialBookmarks, toggleEquationBookmark } from './utils/bookmarks';
 import { applyThemeToElement, resolveDarkModeFlag } from './utils/theme';
+import { SPRING_SCREEN } from './utils/motionPresets';
 import { SplashScreen } from './screens/SplashScreen';
 import { OverviewScreen } from './screens/OverviewScreen';
 import { SciCalcGuideScreen } from './screens/SciCalcGuideScreen';
@@ -42,6 +43,8 @@ import { SourcePagePreviewSheet } from './components/SourcePagePreviewSheet';
 import { BookmarkFlashcardModal } from './components/BookmarkFlashcardModal';
 import { FormulaCheatSheetModal } from './components/FormulaCheatSheetModal';
 import { EquationPlotterModal } from './components/EquationPlotterModal';
+import { DimensionalValidatorModal } from './components/DimensionalValidatorModal';
+import { StudyExportModal } from './components/StudyExportModal';
 
 type NavDirection = 'push' | 'pop' | 'tab' | 'fade';
 
@@ -114,6 +117,21 @@ function loadStoredBookmarks(): BookmarkedEquation[] {
   return createInitialBookmarks(INITIAL_PDF_LIBRARY);
 }
 
+function loadStoredChatHistory(): Record<string, ChatMessage[]> {
+  try {
+    const raw = localStorage.getItem('rug_tutor_chat_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, ChatMessage[]>;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return {};
+}
+
 function getInitialScreen(): ScreenId {
   if (typeof window === 'undefined') return 'splash';
   const params = new URLSearchParams(window.location.search);
@@ -161,8 +179,11 @@ export default function App() {
     label?: string;
   } | null>(null);
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
+  const [studyExportOpen, setStudyExportOpen] = useState(false);
   const [plotterOpen, setPlotterOpen] = useState(false);
   const [plotterBookmarkId, setPlotterBookmarkId] = useState<string | null>(null);
+  const [validatorOpen, setValidatorOpen] = useState(false);
+  const [validatorBookmarkId, setValidatorBookmarkId] = useState<string | null>(null);
   const [readerTarget, setReaderTarget] = useState<{
     pageNumber: number;
     highlightText?: string;
@@ -181,7 +202,8 @@ export default function App() {
 
   // Tutor Chat State (per example)
   const [attachedDiagramLabel, setAttachedDiagramLabel] = useState<string | null>(null);
-  const [chatHistoryByExample, setChatHistoryByExample] = useState<Record<string, ChatMessage[]>>({});
+  const [chatHistoryByExample, setChatHistoryByExample] =
+    useState<Record<string, ChatMessage[]>>(loadStoredChatHistory);
   const [isSendingChat, setIsSendingChat] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
 
@@ -232,6 +254,14 @@ export default function App() {
       // ignore
     }
   }, [bookmarks]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('rug_tutor_chat_v1', JSON.stringify(chatHistoryByExample));
+    } catch {
+      // ignore
+    }
+  }, [chatHistoryByExample]);
 
   useEffect(() => {
     return () => {
@@ -511,8 +541,8 @@ export default function App() {
               initial={screenMotionProps.initial}
               animate={screenMotionProps.animate}
               exit={screenMotionProps.exit}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className={`h-full w-full ${cheatSheetOpen ? 'print-hide' : ''}`}
+              transition={SPRING_SCREEN}
+              className={`h-full w-full ${cheatSheetOpen || studyExportOpen ? 'print-hide' : ''}`}
             >
               {screen === 'splash' && (
                 <SplashScreen onContinue={() => navigateTo('overview', 'fade')} />
@@ -580,9 +610,14 @@ export default function App() {
                   onInspectBookmarkSource={handleInspectBookmarkSource}
                   onStartFlashcards={(items, label) => setFlashcardDeck({ items, label })}
                   onOpenCheatSheet={() => setCheatSheetOpen(true)}
+                  onOpenStudyExport={() => setStudyExportOpen(true)}
                   onOpenPlotter={(bm) => {
                     setPlotterBookmarkId(bm?.id ?? null);
                     setPlotterOpen(true);
+                  }}
+                  onOpenValidator={(bm) => {
+                    setValidatorBookmarkId(bm?.id ?? null);
+                    setValidatorOpen(true);
                   }}
                   onOpenChat={(ex) => {
                     setSelectedExampleId(ex.id);
@@ -696,6 +731,7 @@ export default function App() {
                   }
                   onUpdateSettings={(patch) => setSettings((s) => ({ ...s, ...patch }))}
                   onOpenLibrarySwitcher={() => setLibraryModalOpen(true)}
+                  onOpenStudyExport={() => setStudyExportOpen(true)}
                   onRequestClearCache={() => setClearCacheOpen(true)}
                 />
               )}
@@ -796,6 +832,16 @@ export default function App() {
             onClose={() => setCheatSheetOpen(false)}
           />
 
+          <StudyExportModal
+            isOpen={studyExportOpen}
+            bookmarks={bookmarks}
+            loadedPdfs={pdfs}
+            chatHistoryByExample={chatHistoryByExample}
+            stackedFractions={settings.humanStackedFractions}
+            onToast={showToast}
+            onClose={() => setStudyExportOpen(false)}
+          />
+
           <EquationPlotterModal
             isOpen={plotterOpen}
             bookmarks={bookmarks}
@@ -804,6 +850,16 @@ export default function App() {
             onInspectSource={handleInspectBookmarkSource}
             onBrowseFormulas={() => navigateTo('reviewer', 'push')}
             onClose={() => setPlotterOpen(false)}
+          />
+
+          <DimensionalValidatorModal
+            isOpen={validatorOpen}
+            bookmarks={bookmarks}
+            initialBookmarkId={validatorBookmarkId}
+            stackedFractions={settings.humanStackedFractions}
+            onInspectSource={handleInspectBookmarkSource}
+            onBrowseFormulas={() => navigateTo('reviewer', 'push')}
+            onClose={() => setValidatorOpen(false)}
           />
 
           <SourcePagePreviewSheet
@@ -830,6 +886,7 @@ export default function App() {
               setFlashcardDeck(null);
               setCheatSheetOpen(false);
               setPlotterOpen(false);
+              setValidatorOpen(false);
               setActiveCitation(null);
               setCitationPdfId(null);
               setReaderTarget({ pageNumber, highlightText });
