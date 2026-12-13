@@ -330,15 +330,15 @@ input:not(.no-focus-ring):focus-visible {
 
 @keyframes tapRingPulse {
   0%, 100% {
-    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 159, 67, 0.72);
   }
-  50% {
-    transform: scale(0.95);
+  55% {
+    box-shadow: 0 0 0 6px rgba(255, 159, 67, 0);
   }
 }
 
 .animate-tap-ring {
-  animation: tapRingPulse 1.5s ease-in-out infinite;
+  animation: tapRingPulse 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -378,6 +378,38 @@ input[type="range"].rug-slider::-moz-range-thumb {
   border: 2px solid var(--color-card);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
   cursor: pointer;
+}
+
+/* Hardware Scientific Calculator MathLive LCD Styling */
+math-field.rug-calc-mathfield {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 2px 0;
+  font-size: 18px;
+  line-height: 1.35;
+  color: inherit;
+  --caret-color: currentColor;
+  --selection-background-color: rgba(23, 38, 25, 0.16);
+  --selection-color: inherit;
+  --contains-highlight-background-color: rgba(23, 38, 25, 0.08);
+  --placeholder-color: rgba(23, 38, 25, 0.45);
+  --smart-fence-color: rgba(23, 38, 25, 0.45);
+  --keyboard-toggle-display: none;
+}
+
+math-field.rug-calc-mathfield:focus,
+math-field.rug-calc-mathfield:focus-within {
+  outline: none;
+  box-shadow: none;
+}
+
+math-field.rug-calc-mathfield::part(virtual-keyboard-toggle),
+math-field.rug-calc-mathfield::part(menu-toggle) {
+  display: none;
 }
 
 /* Printable Formula Cheat Sheet layout */
